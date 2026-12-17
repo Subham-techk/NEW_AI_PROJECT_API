@@ -1,0 +1,134 @@
+@if (mobileOpen()) {
+  <div class="sidebar-backdrop" (click)="closeMobile.emit()"></div>
+}
+
+<aside
+  class="sidebar"
+  [class.collapsed]="collapsed()"
+  [class.mobile-open]="mobileOpen()"
+  aria-label="Primary Navigation"
+>
+  <div class="sidebar-brand">
+    <a routerLink="/dashboard" class="brand-link" (click)="onLinkClick()">
+      <div class="brand-mark">
+        <app-icon name="truck" [size]="20" />
+      </div>
+      @if (!collapsed()) {
+        <div class="brand-text">
+          <span class="brand-name">{{ store.settings().companyName.split(' ')[0] }} TMS</span>
+          <span class="brand-sub">Transport &amp; Fleet ERP</span>
+        </div>
+      }
+    </a>
+    <button
+      type="button"
+      class="collapse-btn desktop-only"
+      (click)="toggleCollapse.emit()"
+      [attr.aria-label]="collapsed() ? 'Expand sidebar' : 'Collapse sidebar'"
+      [title]="collapsed() ? 'Expand sidebar' : 'Collapse sidebar'"
+    >
+      <app-icon [name]="collapsed() ? 'chevron-right' : 'chevron-left'" [size]="16" />
+    </button>
+  </div>
+
+  <nav class="sidebar-nav">
+    @for (section of visibleSections(); track section.title) {
+      <div class="nav-section">
+        @if (!collapsed()) {
+          <div class="section-label">{{ section.title }}</div>
+        } @else {
+          <div class="section-divider"></div>
+        }
+
+        @for (item of section.items; track item.id) {
+          @if (item.route) {
+            <a
+              [routerLink]="item.route"
+              routerLinkActive="active"
+              class="nav-item"
+              [title]="collapsed() ? item.label : ''"
+              (click)="onLinkClick()"
+            >
+              <span class="nav-icon">
+                <app-icon [name]="item.icon" [size]="18" />
+              </span>
+              @if (!collapsed()) {
+                <span class="nav-label">{{ item.label }}</span>
+              }
+            </a>
+          } @else {
+            <div class="nav-group" [class.open]="isGroupOpen(item.id)">
+              <button
+                type="button"
+                class="nav-item nav-group-trigger"
+                [class.group-active]="isGroupActive(item)"
+                [title]="collapsed() ? item.label : ''"
+                (click)="toggleGroup(item)"
+              >
+                <span class="nav-icon">
+                  <app-icon [name]="item.icon" [size]="18" />
+                </span>
+                @if (!collapsed()) {
+                  <span class="nav-label">{{ item.label }}</span>
+                  <span class="group-chevron" [class.rotated]="isGroupOpen(item.id)">
+                    <app-icon name="chevron-down" [size]="15" />
+                  </span>
+                }
+              </button>
+
+              @if (!collapsed()) {
+                <div class="dropdown-collapse" [class.expanded]="isGroupOpen(item.id)">
+                  <div class="dropdown-inner">
+                    @for (child of item.children; track child.route) {
+                      <a
+                        [routerLink]="child.route"
+                        routerLinkActive="active"
+                        [routerLinkActiveOptions]="{ exact: child.route === '/parties' }"
+                        class="nav-sub-item"
+                        (click)="onLinkClick()"
+                      >
+                        <span class="sub-dot"></span>
+                        <span class="sub-label">{{ child.label }}</span>
+                      </a>
+                    }
+                  </div>
+                </div>
+              } @else if (flyoutGroupId() === item.id) {
+                <div class="collapsed-flyout" (click)="$event.stopPropagation()">
+                  <div class="flyout-title">{{ item.label }}</div>
+                  @for (child of item.children; track child.route) {
+                    <a
+                      [routerLink]="child.route"
+                      routerLinkActive="active"
+                      [routerLinkActiveOptions]="{ exact: child.route === '/parties' }"
+                      class="flyout-link"
+                      (click)="onLinkClick()"
+                    >
+                      {{ child.label }}
+                    </a>
+                  }
+                </div>
+              }
+            </div>
+          }
+        }
+      </div>
+    }
+  </nav>
+
+  @if (!collapsed()) {
+    <div class="sidebar-footer">
+      <div class="fleet-pulse-card">
+        <div class="pulse-top">
+          <span class="pulse-dot"></span>
+          <span class="pulse-title">{{ auth.role() ?? 'Admin' }} Workspace</span>
+        </div>
+        <div class="pulse-meta tabular-nums">
+          <span>{{ store.activeTripsCount() }} active trips</span>
+          <span>•</span>
+          <span>{{ store.availableVehiclesCount() }} ready</span>
+        </div>
+      </div>
+    </div>
+  }
+</aside>

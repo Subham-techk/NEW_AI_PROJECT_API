@@ -1,0 +1,123 @@
+<div class="login-page">
+  <div class="login-shell">
+    <section class="login-intro">
+      <div class="brand-row">
+        <div class="brand-badge">
+          <app-icon name="truck" [size]="22" />
+        </div>
+        <div>
+          <div class="brand-title">Meridian TMS</div>
+          <div class="brand-sub">Transport &amp; Fleet Management ERP</div>
+        </div>
+      </div>
+
+      <h1 class="intro-heading">Role-Based Control Tower for Modern Fleet Operations</h1>
+      <p class="intro-copy">
+        Sign in with your corporate credentials or select a demo role below to open the workspace tailored to your responsibilities.
+      </p>
+
+      <div class="role-cards-grid">
+        @for (acc of demoAccounts; track acc.id) {
+          <div
+            class="role-card"
+            [class.selected]="selectedRole() === acc.role"
+            (click)="selectDemoRole(acc)"
+          >
+            <div class="role-card-top">
+              <span class="role-avatar">{{ acc.avatarInitials }}</span>
+              <div class="role-meta">
+                <div class="role-name-row">
+                  <span class="role-title">{{ acc.role }}</span>
+                  <span class="role-pill">{{ acc.title }}</span>
+                </div>
+                <div class="role-email">{{ acc.email }}</div>
+              </div>
+              <button
+                type="button"
+                class="btn btn-soft btn-sm"
+                (click)="$event.stopPropagation(); quickSignIn(acc)"
+              >
+                Enter
+              </button>
+            </div>
+            <p class="role-desc">{{ acc.description }}</p>
+          </div>
+        }
+      </div>
+    </section>
+
+    <section class="erp-card login-card">
+      <div class="login-card-head">
+        <h2>Sign in to your workspace</h2>
+        <p>Select a role preset or enter your email and password.</p>
+      </div>
+
+      <form [formGroup]="form" (ngSubmit)="submitLogin()" class="login-form">
+        <div class="form-field">
+          <label class="form-label">Workspace Role</label>
+          <div class="segmented-tabs role-tabs">
+            @for (acc of demoAccounts; track acc.id) {
+              <button
+                type="button"
+                class="segmented-tab"
+                [class.active]="selectedRole() === acc.role"
+                (click)="selectDemoRole(acc)"
+              >
+                {{ acc.role }}
+              </button>
+            }
+          </div>
+        </div>
+
+        <div class="form-field">
+          <label class="form-label">Work Email <span class="form-required">*</span></label>
+          <input
+            type="email"
+            class="form-control"
+            formControlName="email"
+            placeholder="name@meridiantms.io"
+          />
+          @if (form.controls.email.touched && form.controls.email.invalid) {
+            <span class="form-error">Please enter a valid corporate email address.</span>
+          }
+        </div>
+
+        <div class="form-field">
+          <label class="form-label">Password <span class="form-required">*</span></label>
+          <div class="pw-wrap">
+            <input
+              [type]="showPassword() ? 'text' : 'password'"
+              class="form-control pw-input"
+              formControlName="password"
+              placeholder="Enter password"
+            />
+            <button
+              type="button"
+              class="pw-toggle"
+              (click)="showPassword.set(!showPassword())"
+              [attr.aria-label]="showPassword() ? 'Hide password' : 'Show password'"
+            >
+              <app-icon [name]="showPassword() ? 'x' : 'eye'" [size]="15" />
+            </button>
+          </div>
+          @if (form.controls.password.touched && form.controls.password.invalid) {
+            <span class="form-error">Password must be at least 6 characters.</span>
+          }
+          <span class="form-hint">Demo password for all preset roles: <code>password123</code></span>
+        </div>
+
+        @if (authError()) {
+          <div class="auth-alert" role="alert">
+            <app-icon name="alert-triangle" [size]="15" />
+            <span>{{ authError() }}</span>
+          </div>
+        }
+
+        <button type="submit" class="btn btn-primary login-submit">
+          <span>Sign In as {{ selectedRole() }}</span>
+          <app-icon name="arrow-right" [size]="16" />
+        </button>
+      </form>
+    </section>
+  </div>
+</div>

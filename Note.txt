@@ -1,0 +1,6 @@
+1. Master Management: Vehicles, Drivers, Customers, Routes, aur Rates ka permanent record.
+2. Order & Booking: Customer se maal uthane (Pickup) aur pahunchane (Drop) ki request lena.
+3. Trip & Dispatch: Gaadi aur driver assign karna, route set karna, aur Bilty/LR (Lorry Receipt) generate karna.
+4. Fleet Maintenance & Fuel: Diesel/Petrol kharch, tyre record, servicing, aur insurance/permit expiry alerts.
+5. Tracking & POD (Proof of Delivery): Gaadi ki live location aur delivery ke baad signed receipt upload karna.
+6. Billing & Accounts: Customer ko invoice bhejna, payment track karna, aur driver ka hisab (bhatta/advance) rakhna.

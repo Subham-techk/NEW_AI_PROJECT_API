@@ -1,0 +1,223 @@
+<div class="registration-wrapper">
+
+  <div class="registration-container">
+
+    <!-- Header -->
+    <div class="form-header">
+
+      <div class="logo">
+        <i class="bi bi-buildings"></i>
+      </div>
+
+      <h2>Company Registration</h2>
+
+      <p>
+        Register your company and start managing
+        your business with TMS.
+      </p>
+
+    </div>
+
+    <form [formGroup]="companyForm" (ngSubmit)="onSubmit()">
+
+      <!-- Company Information -->
+      <div class="section-title">
+        <i class="bi bi-building"></i>
+        Company Information
+      </div>
+
+      <div class="form-grid">
+
+        <div class="form-group">
+          <label>Company Name *</label>
+
+          <input type="text"
+                 formControlName="companyName"
+                 placeholder="Enter company name">
+
+          <small class="error"
+            *ngIf="companyForm.get('companyName')?.touched &&
+                   companyForm.get('companyName')?.invalid">
+            Company name is required.
+          </small>
+        </div>
+
+        <div class="form-group">
+          <label>Business Type *</label>
+
+          <select formControlName="businessType">
+            <option value="">Select Business Type</option>
+            <option value="Transport">Transport</option>
+            <option value="Logistics">Logistics</option>
+            <option value="Manufacturing">Manufacturing</option>
+            <option value="Trading">Trading</option>
+            <option value="Other">Other</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Company Email *</label>
+
+          <input type="email"
+                 formControlName="companyEmail"
+                 placeholder="company@example.com">
+        </div>
+
+        <div class="form-group">
+          <label>Contact Number *</label>
+
+          <input type="text"
+                 maxlength="10"
+                 formControlName="contactNumber"
+                 placeholder="Enter mobile number">
+        </div>
+
+        <div class="form-group">
+          <label>GST Number</label>
+
+          <input type="text"
+                 maxlength="15"
+                 formControlName="gstNumber"
+                 placeholder="Enter GSTIN">
+        </div>
+
+        <div class="form-group">
+          <label>PAN Number</label>
+
+          <input type="text"
+                 maxlength="10"
+                 formControlName="panNumber"
+                 placeholder="Enter PAN number">
+        </div>
+
+      </div>
+
+      <!-- Address Information -->
+      <div class="section-title">
+        <i class="bi bi-geo-alt"></i>
+        Address Information
+      </div>
+
+      <div class="form-grid">
+
+        <div class="form-group full-width">
+          <label>Registered Address *</label>
+
+          <textarea rows="3"
+                    formControlName="address"
+                    placeholder="Enter complete address">
+          </textarea>
+        </div>
+
+        <div class="form-group">
+          <label>Country *</label>
+
+          <select formControlName="country">
+            <option value="India">India</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>State *</label>
+
+          <select formControlName="state">
+            <option value="">Select State</option>
+            <option value="Uttar Pradesh">Uttar Pradesh</option>
+            <option value="Delhi">Delhi</option>
+            <option value="Maharashtra">Maharashtra</option>
+            <option value="Bihar">Bihar</option>
+            <option value="Rajasthan">Rajasthan</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>City *</label>
+
+          <input type="text"
+                 formControlName="city"
+                 placeholder="Enter city">
+        </div>
+
+        <div class="form-group">
+          <label>PIN Code *</label>
+
+          <input type="text"
+                 maxlength="6"
+                 formControlName="pinCode"
+                 placeholder="Enter PIN code">
+        </div>
+
+      </div>
+
+      <!-- Administrator Information -->
+      <div class="section-title">
+        <i class="bi bi-person-circle"></i>
+        Administrator Information
+      </div>
+
+      <div class="form-grid">
+
+        <div class="form-group">
+          <label>Admin Full Name *</label>
+
+          <input type="text"
+                 formControlName="adminName"
+                 placeholder="Enter admin name">
+        </div>
+
+        <div class="form-group">
+          <label>Admin Email *</label>
+
+          <input type="email"
+                 formControlName="adminEmail"
+                 placeholder="admin@example.com">
+        </div>
+
+        <div class="form-group">
+          <label>Password *</label>
+
+          <input type="password"
+                 formControlName="password"
+                 placeholder="Create password">
+        </div>
+
+        <div class="form-group">
+          <label>Confirm Password *</label>
+
+          <input type="password"
+                 formControlName="confirmPassword"
+                 placeholder="Confirm password">
+
+          <small class="error"
+            *ngIf="companyForm.hasError('passwordMismatch') &&
+                   companyForm.get('confirmPassword')?.touched">
+            Password does not match.
+          </small>
+        </div>
+
+      </div>
+
+      <!-- Terms -->
+      <div class="terms">
+        <input type="checkbox" formControlName="terms">
+
+        <label>
+          I agree to the Terms & Conditions and Privacy Policy.
+        </label>
+      </div>
+
+      <!-- Submit -->
+      <div class="form-footer">
+
+        <button type="submit" class="submit-btn">
+          Register Company
+          <i class="bi bi-arrow-right"></i>
+        </button>
+
+      </div>
+
+    </form>
+
+  </div>
+
+</div>
