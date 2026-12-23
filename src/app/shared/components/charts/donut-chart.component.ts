@@ -14,7 +14,7 @@ export interface DonutSlice {
     <div class="donut-layout">
       <div class="donut-ring">
         <svg viewBox="0 0 160 160" class="donut-svg">
-          <circle cx="80" cy="80" r="56" fill="none" stroke="#f1f5f9" stroke-width="18" />
+          <circle cx="80" cy="80" r="56" fill="none" stroke="#f0eee8" stroke-width="18" />
           @for (seg of segments(); track seg.label; let idx = $index) {
             <circle
               cx="80"

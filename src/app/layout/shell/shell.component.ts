@@ -1,5 +1,6 @@
-import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
+import { ModuleNavService } from '../../core/services/module-nav.service';
 import { ToastContainerComponent } from '../../shared/components/toast-container/toast-container.component';
 import { HeaderComponent } from '../header/header.component';
 import { SidebarComponent } from '../sidebar/sidebar.component';
@@ -9,13 +10,20 @@ import { SidebarComponent } from '../sidebar/sidebar.component';
   standalone: true,
   imports: [RouterOutlet, SidebarComponent, HeaderComponent, ToastContainerComponent],
   template: `
-    <div class="erp-shell" [class.sidebar-collapsed]="sidebarCollapsed()">
-      <app-sidebar
-        [collapsed]="sidebarCollapsed()"
-        [mobileOpen]="mobileSidebarOpen()"
-        (toggleCollapse)="toggleSidebar()"
-        (closeMobile)="mobileSidebarOpen.set(false)"
-      />
+    <div
+      class="erp-shell"
+      [class.sidebar-collapsed]="sidebarCollapsed()"
+      [class.no-sidebar]="!nav.activeModule()"
+    >
+      <!-- The sidebar only exists inside a module; the home page is full width. -->
+      @if (nav.activeModule()) {
+        <app-sidebar
+          [collapsed]="sidebarCollapsed()"
+          [mobileOpen]="mobileSidebarOpen()"
+          (toggleCollapse)="toggleSidebar()"
+          (closeMobile)="mobileSidebarOpen.set(false)"
+        />
+      }
 
       <div class="erp-main">
         <app-header (toggleMobileSidebar)="toggleMobileSidebar()" />
@@ -47,6 +55,9 @@ import { SidebarComponent } from '../sidebar/sidebar.component';
       .erp-shell.sidebar-collapsed .erp-main {
         margin-left: var(--sidebar-collapsed-width);
       }
+      .erp-shell.no-sidebar .erp-main {
+        margin-left: 0;
+      }
       .erp-content {
         flex: 1;
         padding: 24px;
@@ -70,6 +81,7 @@ import { SidebarComponent } from '../sidebar/sidebar.component';
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class ShellComponent {
+  protected readonly nav = inject(ModuleNavService);
   protected readonly sidebarCollapsed = signal<boolean>(false);
   protected readonly mobileSidebarOpen = signal<boolean>(false);
 

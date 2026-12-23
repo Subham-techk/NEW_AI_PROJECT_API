@@ -167,7 +167,7 @@ interface PanelCoords {
       }
       .ss-combobox.open {
         border-color: var(--primary-500);
-        box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.14);
+        box-shadow: 0 0 0 3px rgba(31, 151, 139, 0.14);
       }
       .ss-combobox.disabled {
         opacity: 0.6;

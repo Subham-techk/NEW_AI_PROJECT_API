@@ -31,7 +31,7 @@ import { AppIconComponent } from '../app-icon/app-icon.component';
         position: fixed;
         inset: 0;
         z-index: 1100;
-        background: rgba(15, 23, 42, 0.3);
+        background: rgba(90, 97, 106, 0.3);
         backdrop-filter: blur(2px);
         display: flex;
         align-items: center;

@@ -1,223 +1,209 @@
 <div class="registration-wrapper">
-
   <div class="registration-container">
+    <a routerLink="/login" class="back-link">
+      <app-icon name="arrow-left" [size]="15" />
+      <span>Back to sign in</span>
+    </a>
 
-    <!-- Header -->
     <div class="form-header">
-
-      <div class="logo">
-        <i class="bi bi-buildings"></i>
-      </div>
-
+      <div class="logo"><app-icon name="building" [size]="26" /></div>
       <h2>Company Registration</h2>
-
-      <p>
-        Register your company and start managing
-        your business with TMS.
-      </p>
-
+      <p>Register your company and start managing your business with TMS.</p>
     </div>
 
-    <form [formGroup]="companyForm" (ngSubmit)="onSubmit()">
-
+    <form [formGroup]="companyForm" (ngSubmit)="onSubmit()" novalidate>
       <!-- Company Information -->
       <div class="section-title">
-        <i class="bi bi-building"></i>
+        <span class="section-icon"><app-icon name="building" [size]="16" /></span>
         Company Information
       </div>
 
       <div class="form-grid">
-
-        <div class="form-group">
-          <label>Company Name *</label>
-
-          <input type="text"
-                 formControlName="companyName"
-                 placeholder="Enter company name">
-
-          <small class="error"
-            *ngIf="companyForm.get('companyName')?.touched &&
-                   companyForm.get('companyName')?.invalid">
-            Company name is required.
-          </small>
+        <div class="form-field">
+          <label class="form-label">Company Name <span class="form-required">*</span></label>
+          <input type="text" class="form-control" formControlName="companyName" placeholder="Enter company name" />
+          @if (showError('companyName')) {
+            <span class="form-error">Company name is required.</span>
+          }
         </div>
 
-        <div class="form-group">
-          <label>Business Type *</label>
-
-          <select formControlName="businessType">
-            <option value="">Select Business Type</option>
-            <option value="Transport">Transport</option>
-            <option value="Logistics">Logistics</option>
-            <option value="Manufacturing">Manufacturing</option>
-            <option value="Trading">Trading</option>
-            <option value="Other">Other</option>
-          </select>
+        <div class="form-field">
+          <label class="form-label">Business Type <span class="form-required">*</span></label>
+          <app-select
+            formControlName="businessType"
+            [options]="businessTypeOptions"
+            placeholder="Select business type"
+            searchPlaceholder="Search business type..."
+          />
+          @if (showError('businessType')) {
+            <span class="form-error">Select a business type.</span>
+          }
         </div>
 
-        <div class="form-group">
-          <label>Company Email *</label>
-
-          <input type="email"
-                 formControlName="companyEmail"
-                 placeholder="company@example.com">
+        <div class="form-field">
+          <label class="form-label">Company Email <span class="form-required">*</span></label>
+          <input type="email" class="form-control" formControlName="companyEmail" placeholder="company@example.com" />
+          @if (showError('companyEmail')) {
+            <span class="form-error">Enter a valid company email.</span>
+          }
         </div>
 
-        <div class="form-group">
-          <label>Contact Number *</label>
-
-          <input type="text"
-                 maxlength="10"
-                 formControlName="contactNumber"
-                 placeholder="Enter mobile number">
+        <div class="form-field">
+          <label class="form-label">Contact Number <span class="form-required">*</span></label>
+          <input
+            type="text"
+            inputmode="numeric"
+            maxlength="10"
+            class="form-control"
+            formControlName="contactNumber"
+            placeholder="10-digit mobile number"
+          />
+          @if (showError('contactNumber')) {
+            <span class="form-error">Enter a valid 10-digit mobile number.</span>
+          }
         </div>
 
-        <div class="form-group">
-          <label>GST Number</label>
-
-          <input type="text"
-                 maxlength="15"
-                 formControlName="gstNumber"
-                 placeholder="Enter GSTIN">
+        <div class="form-field">
+          <label class="form-label">GST Number</label>
+          <input type="text" maxlength="15" class="form-control" formControlName="gstNumber" placeholder="Enter GSTIN" />
         </div>
 
-        <div class="form-group">
-          <label>PAN Number</label>
-
-          <input type="text"
-                 maxlength="10"
-                 formControlName="panNumber"
-                 placeholder="Enter PAN number">
+        <div class="form-field">
+          <label class="form-label">PAN Number</label>
+          <input type="text" maxlength="10" class="form-control" formControlName="panNumber" placeholder="Enter PAN number" />
         </div>
-
       </div>
 
       <!-- Address Information -->
       <div class="section-title">
-        <i class="bi bi-geo-alt"></i>
+        <span class="section-icon"><app-icon name="map-pin" [size]="16" /></span>
         Address Information
       </div>
 
       <div class="form-grid">
-
-        <div class="form-group full-width">
-          <label>Registered Address *</label>
-
-          <textarea rows="3"
-                    formControlName="address"
-                    placeholder="Enter complete address">
-          </textarea>
+        <div class="form-field form-field-full">
+          <label class="form-label">Registered Address <span class="form-required">*</span></label>
+          <textarea rows="3" class="form-control" formControlName="address" placeholder="Enter complete address"></textarea>
+          @if (showError('address')) {
+            <span class="form-error">Registered address is required.</span>
+          }
         </div>
 
-        <div class="form-group">
-          <label>Country *</label>
-
-          <select formControlName="country">
-            <option value="India">India</option>
-          </select>
+        <div class="form-field">
+          <label class="form-label">Country <span class="form-required">*</span></label>
+          <app-select
+            formControlName="country"
+            [options]="countryOptions"
+            placeholder="Select country"
+            searchPlaceholder="Search country..."
+          />
         </div>
 
-        <div class="form-group">
-          <label>State *</label>
-
-          <select formControlName="state">
-            <option value="">Select State</option>
-            <option value="Uttar Pradesh">Uttar Pradesh</option>
-            <option value="Delhi">Delhi</option>
-            <option value="Maharashtra">Maharashtra</option>
-            <option value="Bihar">Bihar</option>
-            <option value="Rajasthan">Rajasthan</option>
-          </select>
+        <div class="form-field">
+          <label class="form-label">State <span class="form-required">*</span></label>
+          <app-select
+            formControlName="state"
+            [options]="stateOptions"
+            placeholder="Select state"
+            searchPlaceholder="Search state..."
+          />
+          @if (showError('state')) {
+            <span class="form-error">Select a state.</span>
+          }
         </div>
 
-        <div class="form-group">
-          <label>City *</label>
-
-          <input type="text"
-                 formControlName="city"
-                 placeholder="Enter city">
+        <div class="form-field">
+          <label class="form-label">City <span class="form-required">*</span></label>
+          <input type="text" class="form-control" formControlName="city" placeholder="Enter city" />
+          @if (showError('city')) {
+            <span class="form-error">City is required.</span>
+          }
         </div>
 
-        <div class="form-group">
-          <label>PIN Code *</label>
-
-          <input type="text"
-                 maxlength="6"
-                 formControlName="pinCode"
-                 placeholder="Enter PIN code">
+        <div class="form-field">
+          <label class="form-label">PIN Code <span class="form-required">*</span></label>
+          <input
+            type="text"
+            inputmode="numeric"
+            maxlength="6"
+            class="form-control"
+            formControlName="pinCode"
+            placeholder="6-digit PIN code"
+          />
+          @if (showError('pinCode')) {
+            <span class="form-error">Enter a valid 6-digit PIN code.</span>
+          }
         </div>
-
       </div>
 
       <!-- Administrator Information -->
       <div class="section-title">
-        <i class="bi bi-person-circle"></i>
+        <span class="section-icon"><app-icon name="user" [size]="16" /></span>
         Administrator Information
       </div>
 
       <div class="form-grid">
-
-        <div class="form-group">
-          <label>Admin Full Name *</label>
-
-          <input type="text"
-                 formControlName="adminName"
-                 placeholder="Enter admin name">
+        <div class="form-field">
+          <label class="form-label">Admin Full Name <span class="form-required">*</span></label>
+          <input type="text" class="form-control" formControlName="adminName" placeholder="Enter admin name" />
+          @if (showError('adminName')) {
+            <span class="form-error">Admin name is required.</span>
+          }
         </div>
 
-        <div class="form-group">
-          <label>Admin Email *</label>
-
-          <input type="email"
-                 formControlName="adminEmail"
-                 placeholder="admin@example.com">
+        <div class="form-field">
+          <label class="form-label">Admin Email <span class="form-required">*</span></label>
+          <input type="email" class="form-control" formControlName="adminEmail" placeholder="admin@example.com" />
+          @if (showError('adminEmail')) {
+            <span class="form-error">Enter a valid admin email.</span>
+          }
         </div>
 
-        <div class="form-group">
-          <label>Password *</label>
-
-          <input type="password"
-                 formControlName="password"
-                 placeholder="Create password">
+        <div class="form-field">
+          <label class="form-label">Password <span class="form-required">*</span></label>
+          <input
+            type="password"
+            class="form-control"
+            formControlName="password"
+            placeholder="Create password"
+            autocomplete="new-password"
+          />
+          @if (showError('password')) {
+            <span class="form-error">Password must be at least 8 characters.</span>
+          }
         </div>
 
-        <div class="form-group">
-          <label>Confirm Password *</label>
-
-          <input type="password"
-                 formControlName="confirmPassword"
-                 placeholder="Confirm password">
-
-          <small class="error"
-            *ngIf="companyForm.hasError('passwordMismatch') &&
-                   companyForm.get('confirmPassword')?.touched">
-            Password does not match.
-          </small>
+        <div class="form-field">
+          <label class="form-label">Confirm Password <span class="form-required">*</span></label>
+          <input
+            type="password"
+            class="form-control"
+            formControlName="confirmPassword"
+            placeholder="Confirm password"
+            autocomplete="new-password"
+          />
+          @if (companyForm.hasError('passwordMismatch') && companyForm.get('confirmPassword')?.touched) {
+            <span class="form-error">Password does not match.</span>
+          }
         </div>
-
       </div>
 
       <!-- Terms -->
-      <div class="terms">
-        <input type="checkbox" formControlName="terms">
+      <label class="terms">
+        <input type="checkbox" formControlName="terms" />
+        <span>I agree to the Terms &amp; Conditions and Privacy Policy.</span>
+      </label>
+      @if (showError('terms')) {
+        <span class="form-error">Please accept the terms to continue.</span>
+      }
 
-        <label>
-          I agree to the Terms & Conditions and Privacy Policy.
-        </label>
-      </div>
-
-      <!-- Submit -->
       <div class="form-footer">
-
-        <button type="submit" class="submit-btn">
-          Register Company
-          <i class="bi bi-arrow-right"></i>
+        <a routerLink="/login" class="btn btn-ghost">Already registered? Sign in</a>
+        <button type="submit" class="btn btn-primary submit-btn">
+          <span>Register Company</span>
+          <app-icon name="arrow-right" [size]="16" />
         </button>
-
       </div>
-
     </form>
-
   </div>
-
 </div>

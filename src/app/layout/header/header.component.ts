@@ -1,8 +1,10 @@
 import { ChangeDetectionStrategy, Component, HostListener, computed, inject, output, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { UserRole } from '../../core/models/tms.models';
 import { AuthService, DEMO_ACCOUNTS } from '../../core/services/auth.service';
+import { ModuleNavService } from '../../core/services/module-nav.service';
+import { HOME_ROUTE } from '../../core/services/navigation.config';
 import { TmsStoreService } from '../../core/services/tms-store.service';
 import { ToastService } from '../../core/services/toast.service';
 import { AppIconComponent, IconName } from '../../shared/components/app-icon/app-icon.component';
@@ -19,7 +21,7 @@ interface SearchResultItem {
 @Component({
   selector: 'app-header',
   standalone: true,
-  imports: [FormsModule, AppIconComponent],
+  imports: [FormsModule, RouterLink, AppIconComponent],
   templateUrl: './header.component.html',
   styleUrl: './header.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush
@@ -29,6 +31,8 @@ export class HeaderComponent {
   protected readonly store = inject(TmsStoreService);
   protected readonly auth = inject(AuthService);
   private readonly toast = inject(ToastService);
+  protected readonly nav = inject(ModuleNavService);
+  protected readonly homeRoute = HOME_ROUTE;
 
   readonly toggleMobileSidebar = output<void>();
 
@@ -189,8 +193,8 @@ export class HeaderComponent {
   protected switchRole(role: UserRole): void {
     this.auth.loginAsRole(role);
     this.profileOpen.set(false);
-    this.toast.info(`Switched to ${role}`, `Dashboard and navigation updated for ${role} role.`);
-    this.router.navigateByUrl('/dashboard');
+    this.toast.info(`Switched to ${role}`, `Modules and menus updated for ${role} role.`);
+    this.router.navigateByUrl(HOME_ROUTE);
   }
 
   protected resetDemo(): void {

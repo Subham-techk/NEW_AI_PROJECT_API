@@ -15,8 +15,8 @@ export interface SeriesPoint {
       <svg [attr.viewBox]="'0 0 ' + width + ' ' + height" class="chart-svg" preserveAspectRatio="none">
         <defs>
           <linearGradient [attr.id]="gradId" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="#3b82f6" stop-opacity="0.18" />
-            <stop offset="100%" stop-color="#3b82f6" stop-opacity="0.01" />
+            <stop offset="0%" stop-color="#1f978b" stop-opacity="0.18" />
+            <stop offset="100%" stop-color="#1f978b" stop-opacity="0.01" />
           </linearGradient>
         </defs>
 
@@ -50,7 +50,7 @@ export interface SeriesPoint {
           <path
             [attr.d]="secondaryLinePath()"
             fill="none"
-            stroke="#94a3b8"
+            stroke="#a9aaa6"
             stroke-width="2"
             stroke-dasharray="4 4"
             stroke-linecap="round"
@@ -62,7 +62,7 @@ export interface SeriesPoint {
           <path
             [attr.d]="primaryLinePath()"
             fill="none"
-            stroke="#2563eb"
+            stroke="#128277"
             stroke-width="2.5"
             stroke-linecap="round"
             stroke-linejoin="round"
@@ -76,13 +76,13 @@ export interface SeriesPoint {
             [attr.x2]="activePt.x"
             [attr.y1]="padTop"
             [attr.y2]="height - padBottom"
-            stroke="#bfdbfe"
+            stroke="#aedcd5"
             stroke-width="1.5"
           />
           @if (activePt.sy !== undefined) {
-            <circle [attr.cx]="activePt.x" [attr.cy]="activePt.sy" r="4.5" fill="#ffffff" stroke="#64748b" stroke-width="2" />
+            <circle [attr.cx]="activePt.x" [attr.cy]="activePt.sy" r="4.5" fill="#ffffff" stroke="#6b727b" stroke-width="2" />
           }
-          <circle [attr.cx]="activePt.x" [attr.cy]="activePt.py" r="5" fill="#ffffff" stroke="#2563eb" stroke-width="2.5" />
+          <circle [attr.cx]="activePt.x" [attr.cy]="activePt.py" r="5" fill="#ffffff" stroke="#128277" stroke-width="2.5" />
         }
 
         <!-- X-axis labels and invisible hover columns -->
@@ -144,7 +144,7 @@ export interface SeriesPoint {
       }
       .axis-label {
         font-size: 11px;
-        fill: #64748b;
+        fill: #6b727b;
       }
       .hover-band {
         cursor: crosshair;
@@ -182,10 +182,10 @@ export interface SeriesPoint {
         border-radius: 50%;
       }
       .dot.primary {
-        background: #2563eb;
+        background: #128277;
       }
       .dot.secondary {
-        background: #94a3b8;
+        background: #a9aaa6;
       }
     `
   ]

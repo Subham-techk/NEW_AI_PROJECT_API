@@ -187,7 +187,7 @@ export class AppCellDirective {
         transition: background-color var(--transition-fast);
       }
       .data-row:hover {
-        background-color: #f8fbff;
+        background-color: #f7fbfa;
       }
       .erp-table tbody tr:last-child td {
         border-bottom: none;

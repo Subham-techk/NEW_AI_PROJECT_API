@@ -19,7 +19,7 @@
   justify-content: space-between;
   gap: 16px;
   flex-wrap: wrap;
-  background: linear-gradient(90deg, #ffffff 0%, #f8fbff 100%);
+  background: linear-gradient(90deg, #ffffff 0%, #f7fbfa 100%);
 }
 
 .pulse-greeting {
@@ -96,7 +96,7 @@
 .legend-chip { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--text-secondary); }
 .chip-dot { width: 9px; height: 9px; border-radius: 50%; }
 .chip-dot.primary { background: var(--primary-600); }
-.chip-dot.secondary { background: #94a3b8; }
+.chip-dot.secondary { background: #a9aaa6; }
 
 .dispatch-table-wrap { overflow-x: auto; }
 .mini-table { width: 100%; border-collapse: collapse; }
@@ -121,7 +121,7 @@
 }
 
 .mini-table tr:last-child td { border-bottom: none; }
-.mini-table tbody tr:hover { background: #f8fbff; }
+.mini-table tbody tr:hover { background: #f7fbfa; }
 
 .progress-wrap { display: flex; align-items: center; gap: 8px; }
 .aside-stack { display: flex; flex-direction: column; gap: 20px; }

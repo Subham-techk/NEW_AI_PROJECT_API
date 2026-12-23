@@ -21,7 +21,13 @@ export const routes: Routes = [
     component: ShellComponent,
     canActivate: [authGuard],
     children: [
-      { path: '', pathMatch: 'full', redirectTo: 'dashboard' },
+      { path: '', pathMatch: 'full', redirectTo: 'home' },
+      {
+        path: 'home',
+        title: 'Modules · Meridian TMS',
+        loadComponent: () =>
+          import('./features/home/home.component').then((m) => m.HomeComponent)
+      },
       {
         path: 'dashboard',
         title: 'Dashboard & Analytics · Meridian TMS',
@@ -142,5 +148,5 @@ export const routes: Routes = [
       }
     ]
   },
-  { path: '**', redirectTo: 'dashboard' }
+  { path: '**', redirectTo: 'home' }
 ];

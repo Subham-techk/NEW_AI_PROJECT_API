@@ -1,95 +1,89 @@
 <div class="login-page">
-  <div class="login-shell">
-    <section class="login-intro">
-      <div class="brand-row">
-        <div class="brand-badge">
-          <app-icon name="truck" [size]="22" />
-        </div>
-        <div>
-          <div class="brand-title">Meridian TMS</div>
-          <div class="brand-sub">Transport &amp; Fleet Management ERP</div>
-        </div>
-      </div>
+  <!-- Brand panel -->
+  <section class="brand-panel">
+    <svg class="panel-art" viewBox="0 0 640 900" fill="none" aria-hidden="true" preserveAspectRatio="xMidYMid slice">
+      <path
+        d="M-20 780 C 160 760, 140 560, 320 540 S 520 420, 420 300 S 560 120, 680 90"
+        stroke="rgba(255,255,255,0.22)"
+        stroke-width="2.5"
+        stroke-dasharray="2 12"
+        stroke-linecap="round"
+      />
+      <circle cx="420" cy="300" r="6" fill="rgba(255,255,255,0.6)" />
+      <circle cx="610" cy="108" r="8" fill="#e0bb62" />
+    </svg>
 
-      <h1 class="intro-heading">Role-Based Control Tower for Modern Fleet Operations</h1>
-      <p class="intro-copy">
-        Sign in with your corporate credentials or select a demo role below to open the workspace tailored to your responsibilities.
-      </p>
+    <div class="panel-brand">
+      <span class="panel-logo"><app-icon name="truck" [size]="22" /></span>
+      <span>
+        <span class="panel-name">Meridian TMS</span>
+        <span class="panel-sub">Transport &amp; Fleet Management</span>
+      </span>
+    </div>
 
-      <div class="role-cards-grid">
-        @for (acc of demoAccounts; track acc.id) {
-          <div
-            class="role-card"
-            [class.selected]="selectedRole() === acc.role"
-            (click)="selectDemoRole(acc)"
-          >
-            <div class="role-card-top">
-              <span class="role-avatar">{{ acc.avatarInitials }}</span>
-              <div class="role-meta">
-                <div class="role-name-row">
-                  <span class="role-title">{{ acc.role }}</span>
-                  <span class="role-pill">{{ acc.title }}</span>
-                </div>
-                <div class="role-email">{{ acc.email }}</div>
-              </div>
-              <button
-                type="button"
-                class="btn btn-soft btn-sm"
-                (click)="$event.stopPropagation(); quickSignIn(acc)"
-              >
-                Enter
-              </button>
-            </div>
-            <p class="role-desc">{{ acc.description }}</p>
-          </div>
+    <div class="panel-body">
+      <h1>Every load, vehicle and invoice <span class="gold-text">on one screen.</span></h1>
+      <p>Run dispatch, fleet, customers and billing from a single workspace built for transport teams.</p>
+
+      <ul class="highlight-list">
+        @for (h of highlights; track h.title) {
+          <li>
+            <span class="highlight-icon"><app-icon [name]="h.icon" [size]="18" /></span>
+            <span>
+              <span class="highlight-title">{{ h.title }}</span>
+              <span class="highlight-text">{{ h.text }}</span>
+            </span>
+          </li>
         }
-      </div>
-    </section>
+      </ul>
+    </div>
 
-    <section class="erp-card login-card">
-      <div class="login-card-head">
-        <h2>Sign in to your workspace</h2>
-        <p>Select a role preset or enter your email and password.</p>
+    <div class="panel-foot">Dispatch · Fleet · Customers · Finance · Reports</div>
+  </section>
+
+  <!-- Sign-in form -->
+  <section class="form-panel">
+    <div class="form-wrap">
+      <div class="mobile-brand">
+        <span class="panel-logo"><app-icon name="truck" [size]="20" /></span>
+        <span class="panel-name">Meridian TMS</span>
       </div>
 
-      <form [formGroup]="form" (ngSubmit)="submitLogin()" class="login-form">
+      <div class="form-head">
+        <h2>Welcome back</h2>
+        <p>Sign in to open your workspace.</p>
+      </div>
+
+      <form [formGroup]="form" (ngSubmit)="submitLogin()" class="login-form" novalidate>
         <div class="form-field">
-          <label class="form-label">Workspace Role</label>
-          <div class="segmented-tabs role-tabs">
-            @for (acc of demoAccounts; track acc.id) {
-              <button
-                type="button"
-                class="segmented-tab"
-                [class.active]="selectedRole() === acc.role"
-                (click)="selectDemoRole(acc)"
-              >
-                {{ acc.role }}
-              </button>
-            }
+          <label class="form-label" for="login-email">Work email</label>
+          <div class="input-wrap">
+            <app-icon name="mail" [size]="17" class="input-icon" />
+            <input
+              id="login-email"
+              type="email"
+              class="form-control login-input"
+              formControlName="email"
+              placeholder="name@company.com"
+              autocomplete="username"
+            />
           </div>
-        </div>
-
-        <div class="form-field">
-          <label class="form-label">Work Email <span class="form-required">*</span></label>
-          <input
-            type="email"
-            class="form-control"
-            formControlName="email"
-            placeholder="name@meridiantms.io"
-          />
           @if (form.controls.email.touched && form.controls.email.invalid) {
-            <span class="form-error">Please enter a valid corporate email address.</span>
+            <span class="form-error">Enter a valid email address.</span>
           }
         </div>
 
         <div class="form-field">
-          <label class="form-label">Password <span class="form-required">*</span></label>
-          <div class="pw-wrap">
+          <label class="form-label" for="login-password">Password</label>
+          <div class="input-wrap">
+            <app-icon name="lock" [size]="17" class="input-icon" />
             <input
+              id="login-password"
               [type]="showPassword() ? 'text' : 'password'"
-              class="form-control pw-input"
+              class="form-control login-input pw-input"
               formControlName="password"
               placeholder="Enter password"
+              autocomplete="current-password"
             />
             <button
               type="button"
@@ -97,13 +91,12 @@
               (click)="showPassword.set(!showPassword())"
               [attr.aria-label]="showPassword() ? 'Hide password' : 'Show password'"
             >
-              <app-icon [name]="showPassword() ? 'x' : 'eye'" [size]="15" />
+              <app-icon [name]="showPassword() ? 'eye-off' : 'eye'" [size]="17" />
             </button>
           </div>
           @if (form.controls.password.touched && form.controls.password.invalid) {
             <span class="form-error">Password must be at least 6 characters.</span>
           }
-          <span class="form-hint">Demo password for all preset roles: <code>password123</code></span>
         </div>
 
         @if (authError()) {
@@ -114,10 +107,40 @@
         }
 
         <button type="submit" class="btn btn-primary login-submit">
-          <span>Sign In as {{ selectedRole() }}</span>
-          <app-icon name="arrow-right" [size]="16" />
+          <span>Sign in</span>
+          <app-icon name="arrow-right" [size]="17" />
         </button>
       </form>
-    </section>
-  </div>
+
+      <div class="divider"><span>Demo accounts</span></div>
+
+      <div class="demo-grid">
+        @for (acc of demoAccounts; track acc.id) {
+          <button
+            type="button"
+            class="demo-chip"
+            [class.selected]="selectedRole() === acc.role"
+            [title]="acc.description"
+            (click)="selectDemoRole(acc)"
+            (dblclick)="quickSignIn(acc)"
+          >
+            <span class="demo-avatar">{{ acc.avatarInitials }}</span>
+            <span class="demo-meta">
+              <span class="demo-role">{{ acc.role }}</span>
+              <span class="demo-name">{{ acc.fullName }}</span>
+            </span>
+            @if (selectedRole() === acc.role) {
+              <app-icon name="check" [size]="15" class="demo-check" />
+            }
+          </button>
+        }
+      </div>
+      <p class="demo-hint">Pick a role to fill the form, then sign in. Demo password: <code>password123</code></p>
+
+      <p class="register-line">
+        New to Meridian TMS?
+        <a routerLink="/company-registration">Register your company</a>
+      </p>
+    </div>
+  </section>
 </div>

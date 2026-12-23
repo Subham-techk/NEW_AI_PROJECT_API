@@ -1,182 +1,135 @@
 .registration-wrapper {
   min-height: 100vh;
-  background: #f4f6fb;
   padding: 40px 20px;
   display: flex;
   justify-content: center;
   align-items: flex-start;
-  font-family: Arial, sans-serif;
+  background:
+    radial-gradient(700px 360px at 100% 0%, rgba(69, 169, 159, 0.22), transparent 70%),
+    radial-gradient(600px 340px at 0% 100%, rgba(199, 154, 59, 0.12), transparent 70%),
+    var(--bg-app);
 }
 
 .registration-container {
   width: 100%;
-  max-width: 1000px;
-  background: #ffffff;
-  padding: 35px;
-  border-radius: 14px;
-  box-shadow: 0 5px 25px rgba(0, 0, 0, 0.06);
+  max-width: 980px;
+  padding: 32px 36px 36px;
+  border-radius: 24px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-color);
+  box-shadow: var(--shadow-lg);
+}
+
+.back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-muted);
+  transition: color var(--transition-fast);
+
+  &:hover {
+    color: var(--primary-600);
+  }
 }
 
 .form-header {
   text-align: center;
-  margin-bottom: 35px;
+  margin: 8px 0 30px;
 
   .logo {
-    width: 55px;
-    height: 55px;
-    margin: 0 auto 15px;
-    background: #eaf0ff;
-    color: #315cf5;
-    border-radius: 12px;
+    width: 58px;
+    height: 58px;
+    margin: 0 auto 16px;
+    border-radius: 17px;
+    background: linear-gradient(135deg, var(--gold-300), var(--gold-500));
+    color: var(--on-gold);
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 27px;
+    box-shadow: 0 12px 24px -12px rgba(199, 154, 59, 0.9);
   }
 
   h2 {
-    font-size: 25px;
-    color: #202b46;
-    margin-bottom: 8px;
-    font-weight: 700;
+    font-size: 26px;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    color: var(--text-primary);
   }
 
   p {
-    color: #8490a5;
+    margin-top: 6px;
     font-size: 14px;
+    color: var(--text-muted);
   }
 }
 
 .section-title {
-  font-size: 16px;
-  font-weight: 700;
-  color: #263653;
-  padding-bottom: 12px;
-  margin: 28px 0 20px;
-  border-bottom: 1px solid #e9edf4;
-
-  i {
-    color: #315cf5;
-    margin-right: 8px;
-  }
-}
-
-.form-grid {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 20px;
-}
-
-.form-group {
   display: flex;
-  flex-direction: column;
-
-  label {
-    font-size: 13px;
-    font-weight: 600;
-    color: #485570;
-    margin-bottom: 8px;
-  }
-
-  input,
-  select,
-  textarea {
-    width: 100%;
-    padding: 12px 14px;
-    border: 1px solid #dce2ec;
-    border-radius: 7px;
-    outline: none;
-    font-size: 13px;
-    color: #263653;
-    background: #fff;
-    transition: 0.2s;
-
-    &:focus {
-      border-color: #315cf5;
-      box-shadow: 0 0 0 3px rgba(49, 92, 245, 0.08);
-    }
-
-    &::placeholder {
-      color: #aab3c2;
-    }
-  }
-
-  textarea {
-    resize: vertical;
-  }
+  align-items: center;
+  gap: 10px;
+  margin: 30px 0 18px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--border-subtle);
+  font-family: var(--font-display);
+  font-size: 15.5px;
+  font-weight: 700;
+  color: var(--text-primary);
 }
 
-.full-width {
-  grid-column: span 2;
+.section-icon {
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  background: var(--primary-50);
+  color: var(--primary-600);
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
-.error {
-  color: #dc3545;
-  font-size: 11px;
-  margin-top: 5px;
+.form-control {
+  height: 42px;
 }
 
 .terms {
   display: flex;
   align-items: center;
   gap: 10px;
-  margin-top: 30px;
+  margin-top: 28px;
+  font-size: 13px;
+  color: var(--text-secondary);
+  cursor: pointer;
 
   input {
     width: 16px;
     height: 16px;
-    accent-color: #315cf5;
-  }
-
-  label {
-    font-size: 13px;
-    color: #65718a;
+    accent-color: var(--primary-600);
   }
 }
 
 .form-footer {
   display: flex;
-  justify-content: flex-end;
-  margin-top: 25px;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-top: 26px;
 }
 
 .submit-btn {
-  background: #315cf5;
-  color: #fff;
-  border: none;
-  padding: 13px 25px;
-  border-radius: 7px;
-  font-size: 14px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: 0.2s;
-
-  i {
-    margin-left: 8px;
-  }
-
-  &:hover {
-    background: #2048d5;
-  }
+  height: 44px;
+  padding: 0 22px;
+  border-radius: 12px;
 }
 
 @media (max-width: 650px) {
-
   .registration-container {
     padding: 22px 16px;
   }
 
-  .form-grid {
-    grid-template-columns: 1fr;
-  }
-
-  .full-width {
-    grid-column: span 1;
-  }
-
   .form-footer {
-    button {
-      width: 100%;
-    }
+    flex-direction: column-reverse;
+    align-items: stretch;
   }
 }

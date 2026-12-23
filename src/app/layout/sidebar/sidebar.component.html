@@ -2,133 +2,100 @@
   <div class="sidebar-backdrop" (click)="closeMobile.emit()"></div>
 }
 
-<aside
-  class="sidebar"
-  [class.collapsed]="collapsed()"
-  [class.mobile-open]="mobileOpen()"
-  aria-label="Primary Navigation"
->
-  <div class="sidebar-brand">
-    <a routerLink="/dashboard" class="brand-link" (click)="onLinkClick()">
-      <div class="brand-mark">
-        <app-icon name="truck" [size]="20" />
-      </div>
-      @if (!collapsed()) {
-        <div class="brand-text">
-          <span class="brand-name">{{ store.settings().companyName.split(' ')[0] }} TMS</span>
-          <span class="brand-sub">Transport &amp; Fleet ERP</span>
+@if (nav.activeModule(); as mod) {
+  <aside
+    class="sidebar"
+    [class.collapsed]="collapsed()"
+    [class.mobile-open]="mobileOpen()"
+    [style.--accent]="mod.accent"
+    aria-label="Module navigation"
+  >
+    <div class="sidebar-brand">
+      <a [routerLink]="homeRoute" class="brand-link" (click)="onLinkClick()">
+        <div class="brand-mark">
+          <app-icon name="truck" [size]="20" />
         </div>
+        @if (!collapsed()) {
+          <div class="brand-text">
+            <span class="brand-name">{{ store.settings().companyName.split(' ')[0] }} TMS</span>
+            <span class="brand-sub">Transport &amp; Fleet ERP</span>
+          </div>
+        }
+      </a>
+      <button
+        type="button"
+        class="collapse-btn desktop-only"
+        (click)="toggleCollapse.emit()"
+        [attr.aria-label]="collapsed() ? 'Expand sidebar' : 'Collapse sidebar'"
+        [title]="collapsed() ? 'Expand sidebar' : 'Collapse sidebar'"
+      >
+        <app-icon [name]="collapsed() ? 'chevron-right' : 'chevron-left'" [size]="16" />
+      </button>
+    </div>
+
+    <a
+      [routerLink]="homeRoute"
+      class="back-link"
+      [title]="collapsed() ? 'All modules' : ''"
+      (click)="onLinkClick()"
+    >
+      <app-icon name="grid" [size]="16" />
+      @if (!collapsed()) {
+        <span>All Modules</span>
       }
     </a>
-    <button
-      type="button"
-      class="collapse-btn desktop-only"
-      (click)="toggleCollapse.emit()"
-      [attr.aria-label]="collapsed() ? 'Expand sidebar' : 'Collapse sidebar'"
-      [title]="collapsed() ? 'Expand sidebar' : 'Collapse sidebar'"
-    >
-      <app-icon [name]="collapsed() ? 'chevron-right' : 'chevron-left'" [size]="16" />
-    </button>
-  </div>
 
-  <nav class="sidebar-nav">
-    @for (section of visibleSections(); track section.title) {
-      <div class="nav-section">
+    <div class="module-head" [title]="collapsed() ? mod.label : ''">
+      <span class="module-head-icon"><app-icon [name]="mod.icon" [size]="19" /></span>
+      @if (!collapsed()) {
+        <div class="module-head-text">
+          <span class="module-head-name">{{ mod.label }}</span>
+          <span class="module-head-sub">{{ mod.tagline }}</span>
+        </div>
+      }
+    </div>
+
+    <nav class="sidebar-nav">
+      @if (!collapsed()) {
+        <div class="section-label">Menu</div>
+      }
+      @for (item of mod.items; track item.route) {
+        <a
+          [routerLink]="item.route"
+          routerLinkActive="active"
+          [routerLinkActiveOptions]="{ exact: item.route === '/parties' }"
+          class="nav-item"
+          [title]="collapsed() ? item.label : ''"
+          (click)="onLinkClick()"
+        >
+          <span class="nav-icon"><app-icon [name]="item.icon" [size]="18" /></span>
+          @if (!collapsed()) {
+            <span class="nav-label">{{ item.label }}</span>
+          }
+        </a>
+      }
+    </nav>
+
+    @if (otherModules().length) {
+      <div class="sidebar-footer">
         @if (!collapsed()) {
-          <div class="section-label">{{ section.title }}</div>
-        } @else {
-          <div class="section-divider"></div>
+          <div class="section-label">Switch module</div>
         }
-
-        @for (item of section.items; track item.id) {
-          @if (item.route) {
+        <div class="switch-row">
+          @for (m of otherModules(); track m.id) {
             <a
-              [routerLink]="item.route"
-              routerLinkActive="active"
-              class="nav-item"
-              [title]="collapsed() ? item.label : ''"
+              [routerLink]="m.items[0].route"
+              class="switch-btn"
+              [style.--accent]="m.accent"
+              [title]="m.label"
+              [attr.aria-label]="'Open ' + m.label"
               (click)="onLinkClick()"
             >
-              <span class="nav-icon">
-                <app-icon [name]="item.icon" [size]="18" />
-              </span>
-              @if (!collapsed()) {
-                <span class="nav-label">{{ item.label }}</span>
-              }
+              <app-icon [name]="m.icon" [size]="16" />
             </a>
-          } @else {
-            <div class="nav-group" [class.open]="isGroupOpen(item.id)">
-              <button
-                type="button"
-                class="nav-item nav-group-trigger"
-                [class.group-active]="isGroupActive(item)"
-                [title]="collapsed() ? item.label : ''"
-                (click)="toggleGroup(item)"
-              >
-                <span class="nav-icon">
-                  <app-icon [name]="item.icon" [size]="18" />
-                </span>
-                @if (!collapsed()) {
-                  <span class="nav-label">{{ item.label }}</span>
-                  <span class="group-chevron" [class.rotated]="isGroupOpen(item.id)">
-                    <app-icon name="chevron-down" [size]="15" />
-                  </span>
-                }
-              </button>
-
-              @if (!collapsed()) {
-                <div class="dropdown-collapse" [class.expanded]="isGroupOpen(item.id)">
-                  <div class="dropdown-inner">
-                    @for (child of item.children; track child.route) {
-                      <a
-                        [routerLink]="child.route"
-                        routerLinkActive="active"
-                        [routerLinkActiveOptions]="{ exact: child.route === '/parties' }"
-                        class="nav-sub-item"
-                        (click)="onLinkClick()"
-                      >
-                        <span class="sub-dot"></span>
-                        <span class="sub-label">{{ child.label }}</span>
-                      </a>
-                    }
-                  </div>
-                </div>
-              } @else if (flyoutGroupId() === item.id) {
-                <div class="collapsed-flyout" (click)="$event.stopPropagation()">
-                  <div class="flyout-title">{{ item.label }}</div>
-                  @for (child of item.children; track child.route) {
-                    <a
-                      [routerLink]="child.route"
-                      routerLinkActive="active"
-                      [routerLinkActiveOptions]="{ exact: child.route === '/parties' }"
-                      class="flyout-link"
-                      (click)="onLinkClick()"
-                    >
-                      {{ child.label }}
-                    </a>
-                  }
-                </div>
-              }
-            </div>
           }
-        }
+        </div>
       </div>
     }
-  </nav>
-
-  @if (!collapsed()) {
-    <div class="sidebar-footer">
-      <div class="fleet-pulse-card">
-        <div class="pulse-top">
-          <span class="pulse-dot"></span>
-          <span class="pulse-title">{{ auth.role() ?? 'Admin' }} Workspace</span>
-        </div>
-        <div class="pulse-meta tabular-nums">
-          <span>{{ store.activeTripsCount() }} active trips</span>
-          <span>•</span>
-          <span>{{ store.availableVehiclesCount() }} ready</span>
-        </div>
-      </div>
-    </div>
-  }
-</aside>
+  </aside>
+}

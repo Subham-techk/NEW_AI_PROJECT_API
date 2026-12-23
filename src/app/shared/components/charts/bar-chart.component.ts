@@ -39,7 +39,7 @@ export interface BarDatum {
               [attr.width]="item.barW"
               [attr.height]="item.h"
               rx="4"
-              [attr.fill]="hoveredIdx() === idx ? '#2563eb' : '#60a5fa'"
+              [attr.fill]="hoveredIdx() === idx ? '#128277' : '#45a99f'"
               class="bar-rect"
             />
             @if (item.secondaryY !== undefined && item.secondaryH !== undefined) {
@@ -49,7 +49,7 @@ export interface BarDatum {
                 [attr.width]="item.barW"
                 [attr.height]="item.secondaryH"
                 rx="4"
-                [attr.fill]="hoveredIdx() === idx ? '#475569' : '#cbd5e1'"
+                [attr.fill]="hoveredIdx() === idx ? '#8a8d8c' : '#d2cfc5'"
                 class="bar-rect"
               />
             }
@@ -93,7 +93,7 @@ export interface BarDatum {
       }
       .axis-text {
         font-size: 11px;
-        fill: #64748b;
+        fill: #6b727b;
       }
       .bar-rect {
         transition: fill 200ms ease;

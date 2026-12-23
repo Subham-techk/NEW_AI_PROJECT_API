@@ -117,7 +117,7 @@ export class FinanceLedgerComponent {
   });
 
   protected readonly expenseBreakdownSlices = computed<DonutSlice[]>(() => {
-    const palette = ['#2563eb', '#60a5fa', '#93c5fd', '#64748b', '#cbd5e1'];
+    const palette = ['#128277', '#e0bb62', '#7cc4bd', '#e79a7b', '#cfc9bd'];
     const totals = new Map<string, number>();
     for (const e of this.store.ledgerEntries()) {
       if (e.type === 'Expense') {
@@ -132,7 +132,7 @@ export class FinanceLedgerComponent {
   });
 
   protected readonly incomeBreakdownSlices = computed<DonutSlice[]>(() => {
-    const palette = ['#10b981', '#3b82f6', '#60a5fa'];
+    const palette = ['#10b981', '#e0bb62', '#e79a7b'];
     const totals = new Map<string, number>();
     for (const e of this.store.ledgerEntries()) {
       if (e.type === 'Income') {

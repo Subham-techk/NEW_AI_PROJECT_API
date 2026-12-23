@@ -52,10 +52,10 @@ export class ReportsComponent {
     const count = (s: string) => trips.filter((t) => t.status === s).length;
     return [
       { label: 'Delivered', value: count('Delivered'), color: '#10b981' },
-      { label: 'In Transit', value: count('In Transit'), color: '#2563eb' },
-      { label: 'Assigned', value: count('Assigned'), color: '#60a5fa' },
+      { label: 'In Transit', value: count('In Transit'), color: '#38a3d1' },
+      { label: 'Assigned', value: count('Assigned'), color: '#8fd0ea' },
       { label: 'Pending', value: count('Pending'), color: '#f59e0b' },
-      { label: 'Cancelled', value: count('Cancelled'), color: '#94a3b8' }
+      { label: 'Cancelled', value: count('Cancelled'), color: '#a9aaa6' }
     ].filter((s) => s.value > 0);
   });
 

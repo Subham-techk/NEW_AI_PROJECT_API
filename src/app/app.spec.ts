@@ -3,7 +3,9 @@ import { provideRouter } from '@angular/router';
 import { App } from './app';
 import { routes } from './app.routes';
 import { AuthService } from './core/services/auth.service';
+import { Router } from '@angular/router';
 import { DashboardComponent } from './features/dashboard/dashboard.component';
+import { HomeComponent } from './features/home/home.component';
 import { InvoicesComponent } from './features/invoices/invoices.component';
 import { LoginComponent } from './features/auth/login.component';
 import { TripsComponent } from './features/trips/trips.component';
@@ -27,18 +29,46 @@ describe('Meridian TMS ERP App', () => {
     expect(fixture.componentInstance).toBeTruthy();
   });
 
-  it('should render role-filtered sidebar navigation and header in ShellComponent', () => {
-    const fixture = TestBed.createComponent(ShellComponent);
+  it('should list role-filtered modules on the home page', () => {
+    const fixture = TestBed.createComponent(HomeComponent);
     fixture.detectChanges();
     const el = fixture.nativeElement as HTMLElement;
-    expect(el.textContent).toContain('Dashboard & Analytics');
     expect(el.textContent).toContain('Trips & Dispatch');
-    expect(el.textContent).toContain('Financial Operations');
+    expect(el.textContent).toContain('Finance & Billing');
+    expect(el.textContent).toContain('Administration');
 
     auth.loginAsRole('Driver');
     fixture.detectChanges();
-    expect(el.textContent).not.toContain('Financial Operations');
+    expect(el.textContent).toContain('Trips & Dispatch');
+    expect(el.textContent).not.toContain('Finance & Billing');
     expect(el.textContent).not.toContain('System Settings');
+  });
+
+  it('should filter home modules by the search box', () => {
+    const fixture = TestBed.createComponent(HomeComponent);
+    fixture.detectChanges();
+    (fixture.componentInstance as any).query.set('invoice');
+    fixture.detectChanges();
+    const el = fixture.nativeElement as HTMLElement;
+    expect(el.textContent).toContain('Finance & Billing');
+    expect(el.textContent).not.toContain('Fleet & Resources');
+  });
+
+  it('should hide the sidebar on home and show only the active module menu inside a module', async () => {
+    const router = TestBed.inject(Router);
+    const fixture = TestBed.createComponent(ShellComponent);
+    fixture.detectChanges();
+    const el = fixture.nativeElement as HTMLElement;
+    expect(el.querySelector('aside.sidebar')).toBeNull();
+
+    await router.navigateByUrl('/fleet');
+    fixture.detectChanges();
+    const sidebar = el.querySelector('aside.sidebar') as HTMLElement;
+    expect(sidebar).not.toBeNull();
+    expect(sidebar.textContent).toContain('Fleet & Resources');
+    expect(sidebar.textContent).toContain('Driver Management');
+    expect(sidebar.textContent).not.toContain('Invoices & Payments');
+    expect(sidebar.textContent).not.toContain('Trips & Bookings');
   });
 
   it('should switch dashboard views according to signed-in role', () => {
