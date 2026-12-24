@@ -25,14 +25,22 @@ public class AuthService : IAuthService
 
     public async Task<Result<RegisterCompanyResponseDto>> RegisterCompanyAsync(RegisterCompanyRequestDto request, CancellationToken ct = default)
     {
-        var code = request.CompanyCode.Trim().ToUpperInvariant();
         var email = request.Email.Trim();
 
-        if (await _db.Tenants.AnyAsync(t => t.Code == code, ct))
-            return Result.Conflict($"Company code '{code}' is already taken.");
+        string code;
+        if (string.IsNullOrWhiteSpace(request.CompanyCode))
+        {
+            code = await GenerateCompanyCodeAsync(request.CompanyName, ct);
+        }
+        else
+        {
+            code = request.CompanyCode.Trim().ToUpperInvariant();
+            if (await _db.Tenants.AnyAsync(t => t.Code == code, ct))
+                return Result.Conflict($"Company code '{code}' is already taken.");
+        }
 
         if (await _userManager.FindByEmailAsync(email) is not null)
-            return Result.Conflict("This email is already registered.");
+            return Result.Conflict("This admin email is already registered. Sign in instead.");
 
         // Company and its first admin are created together or not at all.
         await using var transaction = await _db.Database.BeginTransactionAsync(ct);
@@ -41,8 +49,16 @@ public class AuthService : IAuthService
         {
             Name = request.CompanyName.Trim(),
             Code = code,
-            Email = email,
-            Phone = string.IsNullOrWhiteSpace(request.Mobile) ? null : request.Mobile.Trim()
+            BusinessType = Clean(request.BusinessType),
+            Email = Clean(request.CompanyEmail) ?? email,
+            Phone = Clean(request.Mobile),
+            GstNumber = Clean(request.GstNumber)?.ToUpperInvariant(),
+            PanNumber = Clean(request.PanNumber)?.ToUpperInvariant(),
+            Address = Clean(request.Address),
+            Country = Clean(request.Country),
+            State = Clean(request.State),
+            City = Clean(request.City),
+            Pincode = Clean(request.Pincode)
         };
 
         _db.Tenants.Add(tenant);
@@ -53,7 +69,6 @@ public class AuthService : IAuthService
             UserName = email,
             Email = email,
             FullName = request.AdminFullName.Trim(),
-            PhoneNumber = tenant.Phone,
             TenantId = tenant.TenantId
         };
 
@@ -72,8 +87,29 @@ public class AuthService : IAuthService
             TenantId = tenant.TenantId,
             CompanyName = tenant.Name,
             CompanyCode = tenant.Code,
-            AdminUserId = admin.Id
+            AdminUserId = admin.Id,
+            AdminEmail = email
         }, "Company registered. You can now log in.");
+    }
+
+    private static string? Clean(string? value) => string.IsNullOrWhiteSpace(value) ? null : value.Trim();
+
+    /// <summary>"Acme Transport Pvt Ltd" becomes "ACMETRAN", then "ACMETRAN2", "ACMETRAN3"... if already used.</summary>
+    private async Task<string> GenerateCompanyCodeAsync(string companyName, CancellationToken ct)
+    {
+        var letters = new string(companyName.Where(c => c is (>= 'A' and <= 'Z') or (>= 'a' and <= 'z') or (>= '0' and <= '9')).ToArray()).ToUpperInvariant();
+        var baseCode = letters.Length >= 2 ? letters[..Math.Min(8, letters.Length)] : "COMPANY";
+
+        var taken = await _db.Tenants
+            .Where(t => t.Code.StartsWith(baseCode))
+            .Select(t => t.Code)
+            .ToListAsync(ct);
+
+        var code = baseCode;
+        for (var suffix = 2; taken.Contains(code, StringComparer.OrdinalIgnoreCase); suffix++)
+            code = $"{baseCode}{suffix}";
+
+        return code;
     }
 
     public async Task<Result<LoginResponseDto>> LoginAsync(LoginRequestDto request, CancellationToken ct = default)

@@ -19,6 +19,13 @@ public class TenantConfiguration : IEntityTypeConfiguration<Tenant>
         builder.Property(t => t.Email).HasMaxLength(256);
         builder.Property(t => t.Phone).HasMaxLength(20);
         builder.Property(t => t.Address).HasMaxLength(500);
+        builder.Property(t => t.BusinessType).HasMaxLength(50);
+        builder.Property(t => t.GstNumber).HasMaxLength(15);
+        builder.Property(t => t.PanNumber).HasMaxLength(10);
+        builder.Property(t => t.Country).HasMaxLength(100);
+        builder.Property(t => t.State).HasMaxLength(100);
+        builder.Property(t => t.City).HasMaxLength(100);
+        builder.Property(t => t.Pincode).HasMaxLength(10);
 
         builder.HasIndex(t => t.Code).IsUnique();
     }
