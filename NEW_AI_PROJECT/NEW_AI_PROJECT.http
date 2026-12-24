@@ -1,6 +1,59 @@
-@NEW_AI_PROJECT_HostAddress = http://localhost:5274
+@host = http://localhost:5274
+@token = paste-token-from-login-here
 
-GET {{NEW_AI_PROJECT_HostAddress}}/weatherforecast/
-Accept: application/json
+### 1. Sign up a company with its first admin
+POST {{host}}/api/auth/register-company
+Content-Type: application/json
 
-###
+{
+  "companyName": "Acme Transport",
+  "companyCode": "ACME",
+  "adminFullName": "Acme Admin",
+  "email": "admin@acme.test",
+  "mobile": "9999999999",
+  "password": "ChangeMe123"
+}
+
+### 2. Log in (copy data.token into @token above)
+POST {{host}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "admin@acme.test",
+  "password": "ChangeMe123"
+}
+
+### 3. My profile
+GET {{host}}/api/users/me
+Authorization: Bearer {{token}}
+
+### 4. Create a branch in my company
+POST {{host}}/api/branches
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "branchName": "Head Office",
+  "branchCode": "HO",
+  "branchCity": "Kolkata"
+}
+
+### 5. Branches of my company
+GET {{host}}/api/branches
+Authorization: Bearer {{token}}
+
+### 6. Add a user to my company
+POST {{host}}/api/users
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "fullName": "Dispatch Operator",
+  "email": "operator@acme.test",
+  "password": "ChangeMe123",
+  "role": "User"
+}
+
+### 7. Users of my company
+GET {{host}}/api/users
+Authorization: Bearer {{token}}

@@ -1,5 +1,6 @@
 ﻿using Application_Layer.Auth.Interfaces;
-using Microsoft.Extensions.Configuration;
+using Application_Layer.Common;
+using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
@@ -9,40 +10,44 @@ namespace Infrastructure_Layer.Identity;
 
 public class JwtTokenService : IJwtTokenService
 {
-    private readonly IConfiguration _configuration;
+    private readonly JwtSettings _settings;
 
-    public JwtTokenService(IConfiguration configuration)
+    public JwtTokenService(IOptions<JwtSettings> settings)
     {
-        _configuration = configuration;
+        _settings = settings.Value;
     }
 
-    public Task<string> GenerateTokenAsync(string userId, string email, string fullName)
+    public TokenResult GenerateToken(TokenRequest request)
     {
-        var key = _configuration["Jwt:Key"] ?? throw new InvalidOperationException("JWT Key is missing.");
-
-        var issuer = _configuration["Jwt:Issuer"] ?? throw new InvalidOperationException("JWT Issuer is missing.");
-
-        var audience = _configuration["Jwt:Audience"] ?? throw new InvalidOperationException("JWT Audience is missing.");
-
         var claims = new List<Claim>
         {
-            new(JwtRegisteredClaimNames.Sub, userId),
-            new(JwtRegisteredClaimNames.Email, email),
-            new(ClaimTypes.Name, fullName),
-            new(ClaimTypes.NameIdentifier, userId)
+            new(AppClaims.UserId, request.UserId),
+            new(AppClaims.Email, request.Email),
+            new(AppClaims.Name, request.FullName),
+            new(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString())
         };
 
-        var securityKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(key));
+        if (request.TenantId is int tenantId)
+            claims.Add(new Claim(AppClaims.TenantId, tenantId.ToString()));
 
-        var credentials = new SigningCredentials(securityKey, SecurityAlgorithms.HmacSha256);
+        if (request.BranchId is int branchId)
+            claims.Add(new Claim(AppClaims.BranchId, branchId.ToString()));
+
+        claims.AddRange(request.Roles.Select(role => new Claim(AppClaims.Role, role)));
+
+        var credentials = new SigningCredentials(
+            new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_settings.Key)),
+            SecurityAlgorithms.HmacSha256);
+
+        var expiresAt = DateTime.UtcNow.AddMinutes(_settings.ExpiryMinutes);
 
         var token = new JwtSecurityToken(
-            issuer: issuer,
-            audience: audience,
+            issuer: _settings.Issuer,
+            audience: _settings.Audience,
             claims: claims,
-            expires: DateTime.UtcNow.AddHours(2),
+            expires: expiresAt,
             signingCredentials: credentials);
 
-        return Task.FromResult(new JwtSecurityTokenHandler().WriteToken(token));
+        return new TokenResult(new JwtSecurityTokenHandler().WriteToken(token), expiresAt);
     }
 }

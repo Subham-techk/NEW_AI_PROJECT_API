@@ -1,65 +1,30 @@
 ﻿using Application_Layer.Auth.DTOs;
 using Application_Layer.Auth.Interfaces;
-using Application_Layer.Common;
-using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 
-namespace NEW_AI_PROJECT.Controllers
+namespace NEW_AI_PROJECT.Controllers;
+
+[AllowAnonymous]
+[EnableRateLimiting("auth")]
+[Route("api/auth")]
+public class AuthController : ApiControllerBase
 {
-    [Route("api/[controller]")]
-    [ApiController]
-    public class AuthController : ControllerBase
+    private readonly IAuthService _authService;
+
+    public AuthController(IAuthService authService)
     {
-        private readonly IAuthService _authService;
-
-        public AuthController(IAuthService authService)
-        {
-            _authService = authService;
-        }
-        [HttpPost("register")]
-        public async Task<IActionResult> Register([FromBody] RegisterRequestDto request)
-        {
-            var result = await _authService.RegisterAsync(request);
-
-            if (!result)
-            {
-                return BadRequest(new ApiResponse<object>
-                {
-                    Success = false,
-                    Message = "Registration failed.",
-                    StatusCode = 400
-                });
-            }
-
-            return Ok(new ApiResponse<object>
-            {
-                Success = true,
-                Message = "Registration successful.",
-                StatusCode = 200
-            });
-        }
-        [HttpPost("login")]
-        public async Task<IActionResult> Login([FromBody] LoginRequestDto request)
-        {
-            var result = await _authService.LoginAsync(request);
-
-            if (result == null)
-            {
-                return Unauthorized(new ApiResponse<object>
-                {
-                    Success = false,
-                    Message = "Invalid email or password.",
-                    StatusCode = 401
-                });
-            }
-
-            return Ok(new ApiResponse<LoginResponseDto>
-            {
-                Success = true,
-                Message = "Login successful.",
-                Data = result,
-                StatusCode = 200
-            });
-        }
+        _authService = authService;
     }
+
+    /// <summary>Sign up a new company and its first administrator.</summary>
+    [HttpPost("register-company")]
+    public async Task<IActionResult> RegisterCompany([FromBody] RegisterCompanyRequestDto request, CancellationToken ct) =>
+        FromResult(await _authService.RegisterCompanyAsync(request, ct), StatusCodes.Status201Created);
+
+    /// <summary>Log in with email and password. The returned token carries the user's company.</summary>
+    [HttpPost("login")]
+    public async Task<IActionResult> Login([FromBody] LoginRequestDto request, CancellationToken ct) =>
+        FromResult(await _authService.LoginAsync(request, ct));
 }
