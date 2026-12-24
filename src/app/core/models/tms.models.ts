@@ -232,5 +232,9 @@ export interface AuthUser {
   title: string;
   avatarInitials: string;
   linkedDriverId?: string;
+  /** Company (tenant) the user belongs to, as issued by the API. */
+  tenantId?: number | null;
+  tenantName?: string | null;
+  branchId?: number | null;
 }
 

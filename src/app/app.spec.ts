@@ -1,8 +1,11 @@
+import { provideHttpClient } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { App } from './app';
 import { routes } from './app.routes';
 import { AuthService } from './core/services/auth.service';
+import { signInAs } from './core/testing/auth-test-helpers';
 import { Router } from '@angular/router';
 import { DashboardComponent } from './features/dashboard/dashboard.component';
 import { HomeComponent } from './features/home/home.component';
@@ -13,15 +16,17 @@ import { ShellComponent } from './layout/shell/shell.component';
 
 describe('Meridian TMS ERP App', () => {
   let auth: AuthService;
+  let http: HttpTestingController;
 
   beforeEach(async () => {
     localStorage.clear();
     await TestBed.configureTestingModule({
       imports: [App, ShellComponent, TripsComponent, InvoicesComponent, DashboardComponent, LoginComponent],
-      providers: [provideRouter(routes)]
+      providers: [provideRouter(routes), provideHttpClient(), provideHttpClientTesting()]
     }).compileComponents();
     auth = TestBed.inject(AuthService);
-    auth.loginAsRole('Admin');
+    http = TestBed.inject(HttpTestingController);
+    signInAs(auth, http, 'Admin');
   });
 
   it('should create the root app shell', () => {
@@ -37,7 +42,7 @@ describe('Meridian TMS ERP App', () => {
     expect(el.textContent).toContain('Finance & Billing');
     expect(el.textContent).toContain('Administration');
 
-    auth.loginAsRole('Driver');
+    signInAs(auth, http, 'Driver');
     fixture.detectChanges();
     expect(el.textContent).toContain('Trips & Dispatch');
     expect(el.textContent).not.toContain('Finance & Billing');
@@ -77,15 +82,15 @@ describe('Meridian TMS ERP App', () => {
     const el = fixture.nativeElement as HTMLElement;
     expect(el.textContent).toContain('Revenue vs. Operating Expenses');
 
-    auth.loginAsRole('Dispatcher');
+    signInAs(auth, http, 'Dispatcher');
     fixture.detectChanges();
     expect(el.textContent).toContain('Dispatch Queue (Pending & Assigned)');
 
-    auth.loginAsRole('Accountant');
+    signInAs(auth, http, 'Accountant');
     fixture.detectChanges();
     expect(el.textContent).toContain('Open & Overdue Customer Invoices');
 
-    auth.loginAsRole('Driver');
+    signInAs(auth, http, 'Driver');
     fixture.detectChanges();
     expect(el.textContent).toContain('My Assigned Trips & Route Manifest');
   });
@@ -116,7 +121,7 @@ describe('Meridian TMS ERP App', () => {
     const cmp = fixture.componentInstance as any;
     cmp.form.patchValue({ email: 'invalid-email', password: '123' });
     expect(cmp.form.invalid).toBeTrue();
-    cmp.form.patchValue({ email: 'dispatch@meridiantms.io', password: 'password123' });
+    cmp.form.patchValue({ email: 'dispatch@acme.test', password: 'Passw0rd1' });
     expect(cmp.form.valid).toBeTrue();
   });
 });
