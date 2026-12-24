@@ -1,5 +1,4 @@
-﻿using System.Net;
-using System.Text.Json;
+﻿using Application_Layer.Common;
 
 namespace NEW_AI_PROJECT.Middleware;
 
@@ -20,26 +19,20 @@ public class GlobalExceptionMiddleware
         {
             await _next(context);
         }
+        catch (OperationCanceledException) when (context.RequestAborted.IsCancellationRequested)
+        {
+            // Client went away; nothing to report.
+        }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "Unhandled exception occurred.");
+            _logger.LogError(ex, "Unhandled exception for {Method} {Path}", context.Request.Method, context.Request.Path);
 
-            await HandleExceptionAsync(context);
+            if (context.Response.HasStarted)
+                throw;
+
+            context.Response.Clear();
+            context.Response.StatusCode = StatusCodes.Status500InternalServerError;
+            await context.Response.WriteAsJsonAsync(ApiResponse.Fail("An unexpected error occurred.", StatusCodes.Status500InternalServerError));
         }
-    }
-
-    private static async Task HandleExceptionAsync(HttpContext context)
-    {
-        context.Response.StatusCode = (int)HttpStatusCode.InternalServerError;
-        context.Response.ContentType = "application/json";
-
-        var response = new
-        {
-            success = false,
-            message = "An unexpected error occurred.",
-            statusCode = 500
-        };
-
-        await context.Response.WriteAsync(JsonSerializer.Serialize(response));
     }
 }

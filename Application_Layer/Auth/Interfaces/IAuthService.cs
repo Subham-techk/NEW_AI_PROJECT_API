@@ -1,15 +1,11 @@
 ﻿using Application_Layer.Auth.DTOs;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+using Application_Layer.Common;
 
-namespace Application_Layer.Auth.Interfaces
+namespace Application_Layer.Auth.Interfaces;
+
+public interface IAuthService
 {
-    public interface IAuthService
-    {
-        Task<bool> RegisterAsync(RegisterRequestDto request);
-        Task<LoginResponseDto?> LoginAsync(LoginRequestDto request);
-    }
+    Task<Result<RegisterCompanyResponseDto>> RegisterCompanyAsync(RegisterCompanyRequestDto request, CancellationToken ct = default);
+
+    Task<Result<LoginResponseDto>> LoginAsync(LoginRequestDto request, CancellationToken ct = default);
 }

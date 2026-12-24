@@ -1,13 +1,16 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+﻿namespace Application_Layer.Auth.Interfaces;
 
-namespace Application_Layer.Auth.Interfaces
+public record TokenRequest(
+    string UserId,
+    string Email,
+    string FullName,
+    int? TenantId,
+    int? BranchId,
+    IReadOnlyCollection<string> Roles);
+
+public record TokenResult(string Token, DateTime ExpiresAt);
+
+public interface IJwtTokenService
 {
-    public interface IJwtTokenService
-    {
-        Task<string> GenerateTokenAsync(string userId, string email, string fullName);
-    }
+    TokenResult GenerateToken(TokenRequest request);
 }

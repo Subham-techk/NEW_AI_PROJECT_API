@@ -1,17 +1,20 @@
-﻿using Application_Layer.Tenancy.DTOs;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+﻿using Business_Layer.Tenancy;
 
-namespace Application_Layer.Tenancy.Interfaces
+namespace Application_Layer.Tenancy.Interfaces;
+
+/// <summary>
+/// Branch storage. Every method is automatically limited to the caller's company
+/// by the tenant filter in AppDbContext, so no method takes a tenant id.
+/// </summary>
+public interface IBranchRepository
 {
-    public interface IBranchRepository
-    {
-        Task<List<BranchDto>> GetAllBranchAsync(int tenantId);
-        Task<BranchDto?> GetBranchByIdAsync(int branchId,int tenantId);
-        Task<int> SaveBranchAsync(BranchDto branch);
-        Task<bool> ActivateDeactivateBranchAsync(int branchId,int tenantId,bool isActive);
-    }
+    Task<List<BranchMaster>> GetAllAsync(CancellationToken ct = default);
+
+    Task<BranchMaster?> GetByIdAsync(int branchId, CancellationToken ct = default);
+
+    Task<bool> CodeExistsAsync(string branchCode, int? excludeBranchId, CancellationToken ct = default);
+
+    Task AddAsync(BranchMaster branch, CancellationToken ct = default);
+
+    Task SaveChangesAsync(CancellationToken ct = default);
 }

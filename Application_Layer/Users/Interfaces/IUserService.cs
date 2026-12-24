@@ -1,14 +1,16 @@
-﻿using Application_Layer.User.DTOs;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+﻿using Application_Layer.Common;
+using Application_Layer.Users.DTOs;
 
-namespace Application_Layer.User.Interfaces
+namespace Application_Layer.Users.Interfaces;
+
+/// <summary>User management, always scoped to the caller's own company.</summary>
+public interface IUserService
 {
-    public interface IUserService
-    {
-        Task<UserDto?> GetByEmailAsync(string email);
-    }
+    Task<Result<UserDto>> GetCurrentAsync(CancellationToken ct = default);
+
+    Task<Result<List<UserDto>>> GetAllAsync(CancellationToken ct = default);
+
+    Task<Result<UserDto>> CreateAsync(CreateUserRequestDto request, CancellationToken ct = default);
+
+    Task<Result<UserDto>> SetActiveAsync(string userId, bool isActive, CancellationToken ct = default);
 }

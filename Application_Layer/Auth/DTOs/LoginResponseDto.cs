@@ -1,21 +1,22 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+﻿namespace Application_Layer.Auth.DTOs;
 
-namespace Application_Layer.Auth.DTOs
+public class LoginResponseDto
 {
-    public class LoginResponseDto
-    {
-        public string Token { get; set; } = string.Empty;
+    public string Token { get; set; } = string.Empty;
 
-        public DateTime ExpiresAt { get; set; }
+    public DateTime ExpiresAt { get; set; }
 
-        public string UserId { get; set; }
+    public string UserId { get; set; } = string.Empty;
 
-        public string FullName { get; set; } = string.Empty;
+    public string FullName { get; set; } = string.Empty;
 
-        public string Email { get; set; } = string.Empty;
-    }
+    public string Email { get; set; } = string.Empty;
+
+    public int? TenantId { get; set; }
+
+    public string? TenantName { get; set; }
+
+    public int? BranchId { get; set; }
+
+    public IReadOnlyCollection<string> Roles { get; set; } = Array.Empty<string>();
 }
