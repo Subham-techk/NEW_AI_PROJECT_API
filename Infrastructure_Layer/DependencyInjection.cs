@@ -1,33 +1,23 @@
 using Application_Layer.Auth.Interfaces;
-using Application_Layer.Company;
-using Application_Layer.Erp;
-using Application_Layer.Tenancy.Interfaces;
 using Application_Layer.Users.Interfaces;
-using Infrastructure_Layer.Company;
-using Infrastructure_Layer.Erp;
 using Infrastructure_Layer.Identity;
-using Infrastructure_Layer.Persistence;
-using Infrastructure_Layer.Tenancy;
+using Persistence_Layer;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Persistence_Layer.Identity;
 
 namespace Infrastructure_Layer;
 
 public static class DependencyInjection
 {
     /// <summary>
-    /// Registers the database, Identity and the services implemented in this layer.
-    /// The host must also register an ICurrentUser implementation.
+    /// Registers ASP.NET Identity, JWT and the login / user services built on them.
+    /// Call AddPersistence first: Identity keeps its users in AppDbContext.
     /// </summary>
     public static IServiceCollection AddInfrastructure(this IServiceCollection services, IConfiguration configuration)
     {
-        var connectionString = configuration.GetConnectionString("DefaultConnection")
-            ?? throw new InvalidOperationException("Connection string 'DefaultConnection' is missing.");
-
-        services.AddDbContext<AppDbContext>(options => options.UseSqlServer(connectionString));
-
         services.AddIdentityCore<ApplicationUser>(options =>
             {
                 options.User.RequireUniqueEmail = true;
@@ -53,14 +43,6 @@ public static class DependencyInjection
         services.AddScoped<IJwtTokenService, JwtTokenService>();
         services.AddScoped<IAuthService, AuthService>();
         services.AddScoped<IUserService, UserService>();
-        services.AddScoped<IBranchRepository, BranchRepository>();
-        services.AddScoped<ICompanyService, CompanyService>();
-        services.AddScoped<IAlertService, AlertService>();
-        services.AddScoped<IRecordUsage, RecordUsage>();
-        services.AddScoped<IRoleAccess, RoleAccess>();
-
-        // One generic service serves all 20 data resources (customers, vehicles, LRs, trips, invoices ...).
-        services.AddScoped(typeof(IErpRecordService<>), typeof(ErpRecordService<>));
 
         return services;
     }

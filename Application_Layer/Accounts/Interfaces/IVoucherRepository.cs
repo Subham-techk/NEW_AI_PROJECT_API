@@ -1,0 +1,32 @@
+using Application_Layer.Common;
+using Business_Layer.Accounts;
+
+namespace Application_Layer.Accounts.Interfaces;
+
+/// <summary>
+/// Database work for voucher records. Every method is limited to the caller's own company
+/// by the tenant filter in AppDbContext, so no method takes a company id.
+/// </summary>
+public interface IVoucherRepository
+{
+    /// <summary>All records, newest first.</summary>
+    Task<List<Voucher>> GetAllAsync(CancellationToken ct = default);
+
+    Task<bool> ExistsAsync(string id, CancellationToken ct = default);
+
+    /// <summary>True when another record of the company already has this voucher number.</summary>
+    Task<bool> VoucherNoExistsAsync(string voucherNo, string exceptId, CancellationToken ct = default);
+
+    /// <summary>
+    /// Makes the record safe to store: missing text becomes "" and missing lists become empty.
+    /// Returns a message when a text is longer than its column, otherwise null.
+    /// </summary>
+    string? PrepareForSave(Voucher voucher);
+
+    Task<SaveResult> AddAsync(Voucher voucher, CancellationToken ct = default);
+
+    /// <summary>Writes every column of the record over the stored one.</summary>
+    Task<SaveResult> UpdateAsync(Voucher voucher, CancellationToken ct = default);
+
+    Task DeleteAsync(string id, CancellationToken ct = default);
+}

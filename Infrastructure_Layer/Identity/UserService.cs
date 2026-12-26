@@ -1,11 +1,18 @@
 using Application_Layer.Common;
-using Application_Layer.Erp;
+using Application_Layer.Security;
 using Application_Layer.Users.DTOs;
 using Application_Layer.Users.Interfaces;
-using Business_Layer.Erp;
-using Infrastructure_Layer.Persistence;
+using Business_Layer.Accounts;
+using Business_Layer.Common;
+using Business_Layer.Dispatch;
+using Business_Layer.Fleet;
+using Business_Layer.Masters;
+using Business_Layer.Sales;
+using Business_Layer.Security;
+using Persistence_Layer;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using Persistence_Layer.Identity;
 
 namespace Infrastructure_Layer.Identity;
 
@@ -273,7 +280,7 @@ public class UserService : IUserService
             return null;
 
         // TenantRoles is tenant-filtered: only this company's roles are found.
-        var saved = await _db.Set<TenantRole>().Where(r => r.Name == name).Select(r => r.Name).FirstOrDefaultAsync(ct);
+        var saved = await _db.TenantRoles.Where(r => r.Name == name).Select(r => r.Name).FirstOrDefaultAsync(ct);
 
         return saved is null ? null : (AppRoles.User, saved);
     }

@@ -14,6 +14,7 @@
   <ItemGroup>
     <ProjectReference Include="..\Application_Layer\Application_Layer.csproj" />
     <ProjectReference Include="..\Infrastructure_Layer\Infrastructure_Layer.csproj" />
+    <ProjectReference Include="..\Persistence_Layer\Persistence_Layer.csproj" />
   </ItemGroup>
 
 </Project>
