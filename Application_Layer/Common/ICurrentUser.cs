@@ -14,5 +14,8 @@ public interface ICurrentUser
 
     int? BranchId { get; }
 
+    /// <summary>Role name as the UI knows it: Admin, Dispatcher, Accountant, Driver or a role the company created.</summary>
+    string? RoleName { get; }
+
     bool IsInRole(string role);
 }

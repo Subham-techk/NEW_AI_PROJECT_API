@@ -1,59 +1,103 @@
 @host = http://localhost:5274
 @token = paste-token-from-login-here
 
-### 1. Sign up a company with its first admin
-POST {{host}}/api/auth/register-company
+# The API follows the contract of the Angular UI: TMS_UI/docs/API.md
+# Success returns the data itself; an error returns { "message": "..." } with the matching status.
+
+### 1. Sign up a company with its first admin (returns { token, user })
+POST {{host}}/api/auth/register
 Content-Type: application/json
 
 {
-  "companyName": "Acme Transport",
-  "companyCode": "ACME",
-  "adminFullName": "Acme Admin",
-  "email": "admin@acme.test",
-  "mobile": "9999999999",
-  "password": "ChangeMe123"
+  "company": {
+    "name": "Acme Transport",
+    "legalName": "Acme Transport Pvt Ltd",
+    "businessType": "Fleet Owner",
+    "email": "info@acme.test",
+    "phone": "9999999999",
+    "gstin": "",
+    "pan": "",
+    "address": "12 MIDC Road",
+    "city": "Pune",
+    "state": "Maharashtra",
+    "pincode": "411001",
+    "gstMechanism": "RCM 5%",
+    "lrPrefix": "LR",
+    "tripPrefix": "TRP",
+    "invoicePrefix": "INV",
+    "alertDays": 30
+  },
+  "admin": { "name": "Acme Admin", "email": "admin@acme.test", "phone": "9999999999", "password": "ChangeMe123" }
 }
 
-### 2. Log in (copy data.token into @token above)
+### 2. Log in (copy token into @token above)
 POST {{host}}/api/auth/login
 Content-Type: application/json
 
-{
-  "email": "admin@acme.test",
-  "password": "ChangeMe123"
-}
+{ "email": "admin@acme.test", "password": "ChangeMe123" }
 
-### 3. My profile
-GET {{host}}/api/users/me
+### 3. Who am I
+GET {{host}}/api/auth/me
 Authorization: Bearer {{token}}
 
-### 4. Create a branch in my company
-POST {{host}}/api/branches
+### 4. Company profile
+GET {{host}}/api/company
 Authorization: Bearer {{token}}
-Content-Type: application/json
 
-{
-  "branchName": "Head Office",
-  "branchCode": "HO",
-  "branchCity": "Kolkata"
-}
-
-### 5. Branches of my company
+### 5. Branches of my company (a Head Office branch is made at sign-up)
 GET {{host}}/api/branches
 Authorization: Bearer {{token}}
 
-### 6. Add a user to my company
+### 6. Add a user (the id is made by the caller, as the UI does)
 POST {{host}}/api/users
 Authorization: Bearer {{token}}
 Content-Type: application/json
 
+{ "id": "USE-demo1", "name": "Dispatch Operator", "email": "operator@acme.test", "phone": "9888888888", "role": "Dispatcher", "branchId": "", "status": "Active" }
+
+### 7. Give that user a password so they can sign in
+PUT {{host}}/api/users/USE-demo1/password
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "password": "ChangeMe123" }
+
+### 8. Create a customer (same four endpoints exist for all 20 data resources, including /roles)
+POST {{host}}/api/customers
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
 {
-  "fullName": "Dispatch Operator",
-  "email": "operator@acme.test",
-  "password": "ChangeMe123",
-  "role": "User"
+  "id": "CUS-demo1",
+  "code": "CUST-001",
+  "name": "Bharat Auto Ltd",
+  "status": "Active",
+  "city": "Pune",
+  "state": "Maharashtra",
+  "contacts": [ { "name": "R Kulkarni", "role": "Logistics", "phone": "9822000001", "email": "" } ],
+  "sites": [],
+  "documents": [],
+  "creditDays": 30
 }
 
-### 7. Users of my company
-GET {{host}}/api/users
+### 9. List, replace, delete
+GET {{host}}/api/customers
 Authorization: Bearer {{token}}
+
+###
+PUT {{host}}/api/customers/CUS-demo1
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "id": "CUS-demo1", "code": "CUST-001", "name": "Bharat Auto Limited", "status": "Active", "contacts": [], "sites": [], "documents": [] }
+
+###
+DELETE {{host}}/api/customers/CUS-demo1
+Authorization: Bearer {{token}}
+
+### 10. Alerts I have marked as read (PUT sends the full list)
+PUT {{host}}/api/alerts/read
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+[ "inv-INV-1", "late-TRI-1" ]

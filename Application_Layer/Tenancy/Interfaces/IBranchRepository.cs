@@ -10,11 +10,16 @@ public interface IBranchRepository
 {
     Task<List<BranchMaster>> GetAllAsync(CancellationToken ct = default);
 
-    Task<BranchMaster?> GetByIdAsync(int branchId, CancellationToken ct = default);
+    /// <summary>Finds a branch by the id the UI knows it by.</summary>
+    Task<BranchMaster?> GetByPublicIdAsync(string publicId, CancellationToken ct = default);
+
+    Task<bool> PublicIdExistsAsync(string publicId, CancellationToken ct = default);
 
     Task<bool> CodeExistsAsync(string branchCode, int? excludeBranchId, CancellationToken ct = default);
 
     Task AddAsync(BranchMaster branch, CancellationToken ct = default);
+
+    void Remove(BranchMaster branch);
 
     Task SaveChangesAsync(CancellationToken ct = default);
 }

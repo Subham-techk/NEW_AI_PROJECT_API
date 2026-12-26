@@ -24,6 +24,7 @@ public class JwtTokenService : IJwtTokenService
             new(AppClaims.UserId, request.UserId),
             new(AppClaims.Email, request.Email),
             new(AppClaims.Name, request.FullName),
+            new(AppClaims.RoleName, request.RoleName),
             new(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString())
         };
 

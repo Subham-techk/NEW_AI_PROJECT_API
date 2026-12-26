@@ -2,6 +2,7 @@
 using Business_Layer.Common;
 using Business_Layer.Tenancy;
 using Infrastructure_Layer.Identity;
+using Infrastructure_Layer.Persistence.Configurations;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 
@@ -26,14 +27,25 @@ public class AppDbContext : IdentityDbContext<ApplicationUser>
 
     public DbSet<BranchMaster> BranchMaster => Set<BranchMaster>();
 
+    public DbSet<AlertRead> AlertReads => Set<AlertRead>();
+
+    protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
+    {
+        // Rates per litre, weights in tons and mileage need more than two decimals.
+        configurationBuilder.Properties<decimal>().HavePrecision(18, 4);
+    }
+
     protected override void OnModelCreating(ModelBuilder builder)
     {
         base.OnModelCreating(builder);
 
         builder.ApplyConfigurationsFromAssembly(typeof(AppDbContext).Assembly);
 
+        // Customers, vehicles, LRs, trips, invoices ... (reached through Set<T>()).
+        ErpModel.Configure(builder);
+
         // Every ITenantOwned entity gets "WHERE TenantId = <logged-in company>" on every query.
-        foreach (var entityType in builder.Model.GetEntityTypes())
+        foreach (var entityType in builder.Model.GetEntityTypes().ToList())
         {
             if (typeof(ITenantOwned).IsAssignableFrom(entityType.ClrType))
             {

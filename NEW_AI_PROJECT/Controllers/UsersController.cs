@@ -1,5 +1,4 @@
 using Application_Layer.Common;
-using Application_Layer.Tenancy.DTOs;
 using Application_Layer.Users.DTOs;
 using Application_Layer.Users.Interfaces;
 using Microsoft.AspNetCore.Authorization;
@@ -7,7 +6,8 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace NEW_AI_PROJECT.Controllers;
 
-[Authorize]
+/// <summary>Users of the caller's company. Admin only; other roles get 403 and the UI shows an empty list.</summary>
+[Authorize(Policy = AppPolicies.TenantAdmin)]
 [Route("api/users")]
 public class UsersController : ApiControllerBase
 {
@@ -18,26 +18,27 @@ public class UsersController : ApiControllerBase
         _userService = userService;
     }
 
-    /// <summary>The logged-in user's own profile.</summary>
-    [HttpGet("me")]
-    public async Task<IActionResult> Me(CancellationToken ct) =>
-        FromResult(await _userService.GetCurrentAsync(ct));
-
-    /// <summary>All users of the caller's company.</summary>
     [HttpGet]
-    [Authorize(Policy = AppPolicies.TenantAdmin)]
     public async Task<IActionResult> GetAll(CancellationToken ct) =>
         FromResult(await _userService.GetAllAsync(ct));
 
-    /// <summary>Add a user to the caller's company.</summary>
     [HttpPost]
-    [Authorize(Policy = AppPolicies.TenantAdmin)]
-    public async Task<IActionResult> Create([FromBody] CreateUserRequestDto request, CancellationToken ct) =>
+    public async Task<IActionResult> Create([FromBody] SaveUserRequestDto request, CancellationToken ct) =>
         FromResult(await _userService.CreateAsync(request, ct), StatusCodes.Status201Created);
 
-    /// <summary>Activate or deactivate a user of the caller's company.</summary>
-    [HttpPatch("{userId}/status")]
-    [Authorize(Policy = AppPolicies.TenantAdmin)]
-    public async Task<IActionResult> SetActive(string userId, [FromBody] SetActiveRequestDto request, CancellationToken ct) =>
-        FromResult(await _userService.SetActiveAsync(userId, request.IsActive, ct));
+    [HttpPut("{id}")]
+    public async Task<IActionResult> Update(string id, [FromBody] SaveUserRequestDto request, CancellationToken ct) =>
+        FromResult(await _userService.UpdateAsync(id, request, ct));
+
+    [HttpDelete("{id}")]
+    public async Task<IActionResult> Delete(string id, CancellationToken ct) =>
+        NoContentFromResult(await _userService.DeleteAsync(id, ct));
+
+    /// <summary>
+    /// Not called by the UI yet. The Users screen does not send a password, so a user added there
+    /// cannot sign in until an admin sets one here.
+    /// </summary>
+    [HttpPut("{id}/password")]
+    public async Task<IActionResult> SetPassword(string id, [FromBody] SetPasswordRequestDto request, CancellationToken ct) =>
+        NoContentFromResult(await _userService.SetPasswordAsync(id, request.Password, ct));
 }

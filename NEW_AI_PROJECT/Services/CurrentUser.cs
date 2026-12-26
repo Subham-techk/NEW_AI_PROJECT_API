@@ -23,6 +23,10 @@ public class CurrentUser : ICurrentUser
 
     public int? BranchId => ReadInt(AppClaims.BranchId);
 
+    public string? RoleName =>
+        Principal?.FindFirstValue(AppClaims.RoleName)
+        ?? (IsAuthenticated ? AppRoles.ToUi(Principal!.FindAll(AppClaims.Role).Select(c => c.Value)) : null);
+
     public bool IsInRole(string role) => Principal?.IsInRole(role) == true;
 
     private int? ReadInt(string claimType) =>
