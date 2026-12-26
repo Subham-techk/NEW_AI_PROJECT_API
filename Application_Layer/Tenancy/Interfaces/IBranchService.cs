@@ -7,11 +7,10 @@ public interface IBranchService
 {
     Task<Result<List<BranchDto>>> GetAllAsync(CancellationToken ct = default);
 
-    Task<Result<BranchDto>> GetByIdAsync(int branchId, CancellationToken ct = default);
+    Task<Result<BranchDto>> CreateAsync(BranchDto request, CancellationToken ct = default);
 
-    Task<Result<BranchDto>> CreateAsync(SaveBranchRequestDto request, CancellationToken ct = default);
+    Task<Result<BranchDto>> UpdateAsync(string id, BranchDto request, CancellationToken ct = default);
 
-    Task<Result<BranchDto>> UpdateAsync(int branchId, SaveBranchRequestDto request, CancellationToken ct = default);
-
-    Task<Result<BranchDto>> SetActiveAsync(int branchId, bool isActive, CancellationToken ct = default);
+    /// <summary>Deletes the branch. 409 when users, bookings, LRs, trips or invoices still refer to it.</summary>
+    Task<Result<bool>> DeleteAsync(string id, CancellationToken ct = default);
 }

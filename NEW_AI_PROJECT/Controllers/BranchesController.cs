@@ -6,7 +6,7 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace NEW_AI_PROJECT.Controllers;
 
-/// <summary>Branches of the caller's company. The company is taken from the token, never from the request.</summary>
+/// <summary>Branches of the caller's company. Everyone in the company can read them; Admin, or a role with the Branches screen, can change them.</summary>
 [Authorize(Policy = AppPolicies.TenantUser)]
 [Route("api/branches")]
 public class BranchesController : ApiControllerBase
@@ -22,22 +22,15 @@ public class BranchesController : ApiControllerBase
     public async Task<IActionResult> GetAll(CancellationToken ct) =>
         FromResult(await _branchService.GetAllAsync(ct));
 
-    [HttpGet("{branchId:int}")]
-    public async Task<IActionResult> GetById(int branchId, CancellationToken ct) =>
-        FromResult(await _branchService.GetByIdAsync(branchId, ct));
-
     [HttpPost]
-    [Authorize(Policy = AppPolicies.TenantAdmin)]
-    public async Task<IActionResult> Create([FromBody] SaveBranchRequestDto request, CancellationToken ct) =>
+    public async Task<IActionResult> Create([FromBody] BranchDto request, CancellationToken ct) =>
         FromResult(await _branchService.CreateAsync(request, ct), StatusCodes.Status201Created);
 
-    [HttpPut("{branchId:int}")]
-    [Authorize(Policy = AppPolicies.TenantAdmin)]
-    public async Task<IActionResult> Update(int branchId, [FromBody] SaveBranchRequestDto request, CancellationToken ct) =>
-        FromResult(await _branchService.UpdateAsync(branchId, request, ct));
+    [HttpPut("{id}")]
+    public async Task<IActionResult> Update(string id, [FromBody] BranchDto request, CancellationToken ct) =>
+        FromResult(await _branchService.UpdateAsync(id, request, ct));
 
-    [HttpPatch("{branchId:int}/status")]
-    [Authorize(Policy = AppPolicies.TenantAdmin)]
-    public async Task<IActionResult> SetActive(int branchId, [FromBody] SetActiveRequestDto request, CancellationToken ct) =>
-        FromResult(await _branchService.SetActiveAsync(branchId, request.IsActive, ct));
+    [HttpDelete("{id}")]
+    public async Task<IActionResult> Delete(string id, CancellationToken ct) =>
+        NoContentFromResult(await _branchService.DeleteAsync(id, ct));
 }

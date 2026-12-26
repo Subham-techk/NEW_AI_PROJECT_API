@@ -1,6 +1,10 @@
 using Application_Layer.Auth.Interfaces;
+using Application_Layer.Company;
+using Application_Layer.Erp;
 using Application_Layer.Tenancy.Interfaces;
 using Application_Layer.Users.Interfaces;
+using Infrastructure_Layer.Company;
+using Infrastructure_Layer.Erp;
 using Infrastructure_Layer.Identity;
 using Infrastructure_Layer.Persistence;
 using Infrastructure_Layer.Tenancy;
@@ -50,6 +54,13 @@ public static class DependencyInjection
         services.AddScoped<IAuthService, AuthService>();
         services.AddScoped<IUserService, UserService>();
         services.AddScoped<IBranchRepository, BranchRepository>();
+        services.AddScoped<ICompanyService, CompanyService>();
+        services.AddScoped<IAlertService, AlertService>();
+        services.AddScoped<IRecordUsage, RecordUsage>();
+        services.AddScoped<IRoleAccess, RoleAccess>();
+
+        // One generic service serves all 20 data resources (customers, vehicles, LRs, trips, invoices ...).
+        services.AddScoped(typeof(IErpRecordService<>), typeof(ErpRecordService<>));
 
         return services;
     }

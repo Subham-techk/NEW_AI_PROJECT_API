@@ -28,18 +28,38 @@ builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<ICurrentUser, CurrentUser>();
 
 // ---- API --------------------------------------------------------------------
-builder.Services.AddControllers()
+builder.Services.AddControllers(options =>
+    {
+        // A record with an empty or missing text field is valid; only [Required] makes a field required.
+        options.SuppressImplicitRequiredAttributeForNonNullableReferenceTypes = true;
+    })
+    .AddJsonOptions(options =>
+    {
+        // The TMS_UI sends "" for an empty date and may send null for a cleared number box.
+        options.JsonSerializerOptions.Converters.Add(new EmptyStringDateConverter());
+        options.JsonSerializerOptions.Converters.Add(new AmountConverter());
+        options.JsonSerializerOptions.Converters.Add(new WholeNumberConverter());
+    })
     .ConfigureApiBehaviorOptions(options =>
     {
-        // Validation errors use the same envelope as every other response.
+        // The UI shows "message" to the user as it is, so it carries the actual problems.
         options.InvalidModelStateResponseFactory = context =>
         {
-            var errors = context.ModelState.Values
-                .SelectMany(v => v.Errors)
+            // When the JSON itself could not be read ("$.date" ...), only those errors matter:
+            // the "body is required" error that comes with them is just a side effect.
+            var entries = context.ModelState.Where(e => e.Value is { Errors.Count: > 0 }).ToList();
+            if (entries.Any(e => e.Key.StartsWith('$')))
+                entries = entries.Where(e => e.Key.StartsWith('$')).ToList();
+
+            var errors = entries
+                .SelectMany(e => e.Value!.Errors)
                 .Select(e => string.IsNullOrWhiteSpace(e.ErrorMessage) ? "Invalid value." : e.ErrorMessage)
+                .Distinct()
                 .ToList();
 
-            return new BadRequestObjectResult(ApiResponse.Fail("Validation failed.", StatusCodes.Status400BadRequest, errors));
+            var message = errors.Count == 0 ? "Validation failed." : string.Join(" ", errors.Take(3));
+
+            return new BadRequestObjectResult(ApiResponse.Fail(message, StatusCodes.Status400BadRequest, errors));
         };
     });
 

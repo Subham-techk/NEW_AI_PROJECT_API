@@ -1,47 +1,41 @@
 ﻿using System.ComponentModel.DataAnnotations;
-using Application_Layer.Common;
 
 namespace Application_Layer.Users.DTOs;
 
+/// <summary>A staff member, same shape as <c>ErpUser</c> in the UI.</summary>
 public class UserDto
 {
-    public string UserId { get; set; } = string.Empty;
+    /// <summary>Made by the UI for new users (e.g. "USE-my4ahx4mti130").</summary>
+    public string Id { get; set; } = "";
 
-    public string FullName { get; set; } = string.Empty;
+    [Required(AllowEmptyStrings = false, ErrorMessage = "Name is required."), StringLength(150)]
+    public string Name { get; set; } = "";
 
-    public string Email { get; set; } = string.Empty;
+    [Required(ErrorMessage = "Email is required."), EmailAddress(ErrorMessage = "Email is not a valid email address."), StringLength(256)]
+    public string Email { get; set; } = "";
 
-    public string? Mobile { get; set; }
+    [StringLength(20)]
+    public string Phone { get; set; } = "";
 
-    public int? TenantId { get; set; }
+    /// <summary>Admin, Dispatcher, Accountant or Driver.</summary>
+    public string Role { get; set; } = "";
 
-    public int? BranchId { get; set; }
+    /// <summary>Id of a branch of the same company (as in /api/branches), or empty.</summary>
+    public string BranchId { get; set; } = "";
 
-    public bool IsActive { get; set; }
-
-    public DateTime CreatedDate { get; set; }
-
-    public IReadOnlyCollection<string> Roles { get; set; } = Array.Empty<string>();
+    /// <summary>Active or Inactive. An inactive user cannot sign in.</summary>
+    public string Status { get; set; } = "Active";
 }
 
-/// <summary>Body for a company admin adding a user to their own company.</summary>
-public class CreateUserRequestDto
+/// <summary>Body of POST and PUT /api/users. The UI does not send a password; see <see cref="SetPasswordRequestDto"/>.</summary>
+public class SaveUserRequestDto : UserDto
 {
-    [Required, StringLength(150)]
-    public string FullName { get; set; } = string.Empty;
+    /// <summary>Optional. When given, the user can sign in with it straight away.</summary>
+    public string? Password { get; set; }
+}
 
-    [Required, EmailAddress, StringLength(256)]
-    public string Email { get; set; } = string.Empty;
-
-    [Phone, StringLength(20)]
-    public string? Mobile { get; set; }
-
-    [Required]
-    public string Password { get; set; } = string.Empty;
-
-    /// <summary>"TenantAdmin" or "User". Defaults to "User".</summary>
-    public string Role { get; set; } = AppRoles.User;
-
-    /// <summary>Optional branch of the caller's company the user works at.</summary>
-    public int? BranchId { get; set; }
+public class SetPasswordRequestDto
+{
+    [Required(ErrorMessage = "Password is required.")]
+    public string Password { get; set; } = "";
 }

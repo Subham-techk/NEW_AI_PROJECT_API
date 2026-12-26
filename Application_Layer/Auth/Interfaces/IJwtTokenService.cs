@@ -6,6 +6,7 @@ public record TokenRequest(
     string FullName,
     int? TenantId,
     int? BranchId,
+    string RoleName,
     IReadOnlyCollection<string> Roles);
 
 public record TokenResult(string Token, DateTime ExpiresAt);
