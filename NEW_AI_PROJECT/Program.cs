@@ -9,6 +9,7 @@ using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
 using NEW_AI_PROJECT.Middleware;
 using NEW_AI_PROJECT.Services;
+using Persistence_Layer;
 using Serilog;
 using System.Text;
 using System.Threading.RateLimiting;
@@ -21,8 +22,9 @@ builder.Host.UseSerilog((context, logger) => logger
     .WriteTo.Console());
 
 // ---- Layers -----------------------------------------------------------------
-builder.Services.AddApplication();
-builder.Services.AddInfrastructure(builder.Configuration);
+builder.Services.AddApplication();                          // business rules
+builder.Services.AddPersistence(builder.Configuration);     // database and repositories
+builder.Services.AddInfrastructure(builder.Configuration);  // Identity and JWT
 
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<ICurrentUser, CurrentUser>();

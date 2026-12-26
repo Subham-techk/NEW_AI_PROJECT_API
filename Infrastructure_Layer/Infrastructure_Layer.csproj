@@ -9,6 +9,7 @@
   <ItemGroup>
     <ProjectReference Include="..\Application_Layer\Application_Layer.csproj" />
     <ProjectReference Include="..\Business_Layer\Business_Layer.csproj" />
+    <ProjectReference Include="..\Persistence_Layer\Persistence_Layer.csproj" />
   </ItemGroup>
 
   <ItemGroup>

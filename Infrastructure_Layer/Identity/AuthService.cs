@@ -2,11 +2,11 @@
 using Application_Layer.Auth.Interfaces;
 using Application_Layer.Common;
 using Business_Layer.Tenancy;
-using Infrastructure_Layer.Company;
-using Infrastructure_Layer.Persistence;
+using Application_Layer.Company;
+using Persistence_Layer;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
-using DriverRecord = Business_Layer.Erp.Driver;
+using Persistence_Layer.Identity;
 
 namespace Infrastructure_Layer.Identity;
 
@@ -149,7 +149,7 @@ public class AuthService : IAuthService
         // The tenant filter is bypassed because at login no company is on the request yet.
         if (AppRoles.FromUi(dto.Role) == AppRoles.Driver &&user.TenantId is int tenantId && !string.IsNullOrEmpty(user.PhoneNumber))
         {
-            dto.LinkedDriverId = await _db.Set<DriverRecord>()
+            dto.LinkedDriverId = await _db.Drivers
                 .IgnoreQueryFilters()
                 .Where(d => d.TenantId == tenantId && d.Phone == user.PhoneNumber)
                 .Select(d => d.Id)
